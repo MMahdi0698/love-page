@@ -253,9 +253,9 @@
 
     #yes {
       --yes: 1;
-      font-size: calc(1.5rem * var(--yes));
+      font-size: calc(1.75rem * var(--yes));
       font-weight: 800;
-      padding: .6em 1.5em;
+      padding: .62em 1.5em;
       color: #fff;
       background: linear-gradient(135deg, var(--red-1), var(--red-2));
       box-shadow: 0 8px 22px rgba(224, 21, 63, .4), inset 0 1px 0 rgba(255, 255, 255, .45);
@@ -277,9 +277,9 @@
 
     #no {
       --no: 1;
-      font-size: calc(1.25rem * var(--no));
+      font-size: calc(1.45rem * var(--no));
       font-weight: 600;
-      padding: .6em 1.5em;
+      padding: .62em 1.5em;
       color: var(--rose-soft);
       background: rgba(255, 255, 255, .72);
       box-shadow: 0 4px 12px rgba(214, 51, 108, .15);
@@ -359,9 +359,169 @@
       transform: scale(1.07);
     }
     .opt.dim { opacity: .45; }
+    /* توضیح داخل پرانتز زیر اسم گزینه، مثل «(سفال، نقاشی)» */
+    .opt .hint {
+      display: block;
+      margin-top: -4px;
+      font-size: .74em;
+      font-weight: 600;
+      opacity: .8;
+      line-height: 1.3;
+    }
+
+    /* ---------- صفحه‌ی اسم (اول سایت) ---------- */
+    .name-sub {
+      font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+      line-height: 1.8;
+    }
+    .name-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: min(100%, 320px);
+    }
+    .name-input {
+      width: 100%;
+      font: inherit;
+      font-size: max(16px, 1.25rem);   /* حداقل ۱۶ پیکسل تا آیفون زوم نکنه */
+      font-weight: 600;
+      text-align: center;
+      padding: .7em 1em;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .9);
+      background: rgba(255, 255, 255, .78);
+      color: var(--rose-text);
+      outline: none;
+      box-shadow: 0 6px 18px rgba(214, 51, 108, .15), inset 0 1px 0 rgba(255, 255, 255, .95);
+      -webkit-user-select: text;       /* بدون این، توی آیفون نمی‌شه توی فیلد تایپ کرد */
+      user-select: text;
+      transition: box-shadow .3s ease, background .3s ease;
+    }
+    .name-input::placeholder { color: var(--rose-soft); opacity: .6; }
+    .name-input:focus { background: #fff; box-shadow: 0 0 0 3px var(--red-1), 0 8px 22px rgba(214, 51, 108, .25); }
+    .go {
+      font-size: 1.35rem;
+      font-weight: 800;
+      padding: .55em 1.8em;
+      color: #fff;
+      background: linear-gradient(135deg, var(--red-1), var(--red-2));
+      box-shadow: 0 8px 22px rgba(224, 21, 63, .4), inset 0 1px 0 rgba(255, 255, 255, .45);
+    }
+    .go:not(:disabled):hover  { transform: translateY(-2px) scale(1.04); }
+    .go:not(:disabled):active { transform: scale(.96); }
+    .go:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+    /* ---------- دکمه‌ی بازگشت (گوشه‌ی بالای باکس) ---------- */
+    .back {
+      position: absolute;
+      top: 14px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: .4em .85em .4em .7em;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--rose-soft);
+      background: rgba(255, 255, 255, .7);
+      border: 1px solid rgba(255, 255, 255, .9);
+      box-shadow: 0 4px 12px rgba(214, 51, 108, .15);
+    }
+    html[dir="rtl"] .back { right: 16px; }
+    html[dir="ltr"] .back { left: 16px; }
+    .back:hover { background: #fff; transform: translateY(-1px); }
+    .back:active { transform: scale(.96); }
+    .back svg { width: 14px; height: 14px; }
+    html[dir="ltr"] .back svg { transform: scaleX(-1); }   /* فلش برای زبان چپ‌به‌راست برعکس می‌شه */
+    @media (max-width: 350px) {
+      .back span { display: none; }
+      .back { padding: .5em; }
+    }
+
+    /* ---------- دکمه‌ی زبان (بالا سمت راست) ---------- */
+    .lang {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      right: calc(12px + env(safe-area-inset-right));
+      z-index: 30;
+    }
+    .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: .45em .9em;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--rose-text);
+      background: rgba(255, 255, 255, .55);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, .85);
+      box-shadow: 0 4px 14px rgba(214, 51, 108, .18);
+    }
+    .lang-btn:hover { background: rgba(255, 255, 255, .85); }
+    .lang-btn svg { width: 18px; height: 18px; flex: none; }
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 150px;
+      padding: 6px;
+      list-style: none;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .88);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, .9);
+      box-shadow: 0 12px 30px rgba(214, 51, 108, .25);
+    }
+    .lang-menu[hidden] { display: none; }
+    .lang-menu button {
+      width: 100%;
+      padding: .6em 1em;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--rose-text);
+      background: transparent;
+      border-radius: 16px;
+    }
+    .lang-menu button:hover { background: rgba(255, 90, 118, .14); }
+    .lang-menu button[aria-current="true"] { font-weight: 800; background: rgba(255, 90, 118, .2); }
+
+    /* ---------- صفحه‌ی بزرگ (کامپیوتر و تبلت): باکس، متن و دکمه‌ها درشت‌تر ---------- */
+    @media (min-width: 700px) and (min-height: 561px) {
+      :root {
+        --card-w: min(92vw, 660px);
+        --fs-title: 3.6rem;
+        --fs-text: 1.8rem;
+        --fs-msg: 1.7rem;
+      }
+      .card { gap: 26px; border-radius: 46px; }
+      .badge { width: 104px; height: 104px; top: -52px; }
+      .card { padding-top: 100px; }
+      #yes { font-size: calc(2.3rem * var(--yes)); }
+      #no  { font-size: calc(1.8rem * var(--no)); }
+      .actions { min-height: 10rem; gap: 22px; }
+      .msgs { min-height: 10rem; }
+      .options { width: min(100%, 420px); gap: 20px; }
+      .opt { font-size: 1.5rem; border-radius: 32px; }
+      .opt .emo { font-size: 4.4rem; }
+      .name-form { width: min(100%, 400px); }
+      .name-input { font-size: 1.6rem; }
+      .go { font-size: 1.7rem; }
+      .back { font-size: 1.1rem; top: 18px; }
+      html[dir="rtl"] .back { right: 22px; }
+      html[dir="ltr"] .back { left: 22px; }
+      .lang-btn { font-size: 1.05rem; }
+    }
 
     /* ---------- موبایل و صفحه‌های کوتاه ---------- */
     @media (max-width: 420px) {
+      /* «بله» بعد از ۳ بار «نه» تا ۱.۹ برابر می‌شه؛ این‌جا پایه رو کمی کمتر می‌گیریم تا «نه» کنارش جا بشه */
+      #yes { font-size: calc(1.5rem * var(--yes)); padding: .62em 1.3em; }
+      #no  { font-size: calc(1.4rem * var(--no)); padding: .62em 1.2em; }
       .options { gap: 12px; }
       .card { padding: 80px 16px 20px; gap: 16px; border-radius: 32px; }
       .badge { width: 80px; height: 80px; top: -40px; }
@@ -408,23 +568,50 @@
     <i style="--x:73.2%;--y:85.0%;--s:15px;--d:-2.1s;--t:8.5s"></i>
     <i style="--x:88.0%;--y:86.3%;--s:15px;--d:-6.4s;--t:7.5s"></i>
   </div>
-  <noscript><p class="noscript-note">اگه دکمه‌ها کار نمی‌کنن، این صفحه رو توی Safari یا Chrome باز کن 💖</p></noscript>
+  <noscript><p class="noscript-note">اگه دکمه‌ها کار نمی‌کنن، این صفحه رو توی Safari یا Chrome باز کن 💖<br>Open this page in Safari or Chrome if the buttons don't work 💖</p></noscript>
   <div id="hearts" aria-hidden="true"></div>
   <div id="burst-layer" aria-hidden="true"></div>
   <canvas id="fx" aria-hidden="true"></canvas>
 
+  <!-- دکمه‌ی زبان: بالا سمت راست -->
+  <div class="lang" id="lang" dir="ltr">
+    <button class="lang-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.6 2.6 4 5.7 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.7-4-9s1.4-6.4 4-9z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="lang-cur">فارسی</span>
+    </button>
+    <ul class="lang-menu" id="lang-menu" hidden>
+      <li><button type="button" data-lang="fa" lang="fa" dir="rtl">فارسی</button></li>
+      <li><button type="button" data-lang="ar" lang="ar" dir="rtl">العربية</button></li>
+      <li><button type="button" data-lang="en" lang="en" dir="ltr">English</button></li>
+    </ul>
+  </div>
+
   <main class="stage">
+
+    <!-- ============ صفحه‌ی اسم: بعد از «بله» و قبل از «قرار چندمتونه؟» ============ -->
+    <section class="page" id="page-name">
+      <div class="card">
+        <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg8)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
+
+        <h1><span data-i18n="name_h1">فرشته خانم کیه؟</span> <span class="sticker" aria-hidden="true">👼</span></h1>
+        <p class="sub name-sub" data-i18n="name_sub">خیلی خوشحال شدم! اسمتون رو بفرمایید 💌</p>
+
+        <div class="name-form" id="name-form">
+          <input class="name-input" id="name-input" type="text" autocomplete="off" maxlength="30" enterkeyhint="go" autocapitalize="words" autocorrect="off" spellcheck="false" required>
+          <button class="go" id="name-go" type="button" disabled data-i18n="name_go">ادامه</button>
+        </div>
+      </div>
+    </section>
 
     <!-- ============ صفحه ۱: سوال ============ -->
     <section class="page active" id="page-ask">
       <div class="card" id="card">
         <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg1)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
 
-        <h1>قرار بذاریم؟؟؟ <span class="sticker" aria-hidden="true">😍</span></h1>
+        <h1><span data-i18n="ask_h1">قرار بذاریم؟؟؟</span> <span class="sticker" aria-hidden="true">😍</span></h1>
 
         <div class="actions">
-          <button id="yes" type="button">بله</button>
-          <button id="no" type="button">نه</button>
+          <button id="yes" type="button" data-i18n="yes">بله</button>
+          <button id="no" type="button" data-i18n="no">نه</button>
         </div>
 
         <div class="msgs" id="msgs" aria-live="polite"></div>
@@ -436,13 +623,13 @@
       <div class="card">
         <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bgw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bgw)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
 
-        <h1>قرار چندمتونه؟ <span class="sticker" aria-hidden="true">🥰</span></h1>
+        <h1><span data-i18n="which_h1">قرار چندمتونه؟</span> <span class="sticker" aria-hidden="true">🥰</span></h1>
 
         <div class="options" id="date-options">
-          <button class="opt" type="button" data-value="first"><span class="emo" aria-hidden="true">😄</span>اول</button>
-          <button class="opt" type="button" data-value="second"><span class="emo" aria-hidden="true">😊</span>دوم</button>
-          <button class="opt" type="button" data-value="third"><span class="emo" aria-hidden="true">😎</span>سوم</button>
-          <button class="opt" type="button" data-value="fourth"><span class="emo" aria-hidden="true">😘</span>چهارم</button>
+          <button class="opt" type="button" data-value="first"><span class="emo" aria-hidden="true">😄</span><span data-i18n="o_first">اول</span></button>
+          <button class="opt" type="button" data-value="second"><span class="emo" aria-hidden="true">😊</span><span data-i18n="o_second">دوم</span></button>
+          <button class="opt" type="button" data-value="third"><span class="emo" aria-hidden="true">😎</span><span data-i18n="o_third">سوم</span></button>
+          <button class="opt" type="button" data-value="fourth"><span class="emo" aria-hidden="true">😘</span><span data-i18n="o_fourth">چهارم</span></button>
         </div>
       </div>
     </section>
@@ -450,38 +637,77 @@
     <!-- ============ صفحه‌ی غذا (وقتی «اول» انتخاب بشه) ============ -->
     <section class="page" id="page-food">
       <div class="card">
+        <button class="back" type="button" data-back="page-which"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="back">بازگشت</span></button>
         <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg2)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
 
-        <h1>غذا کجا بریم؟ <span class="sticker" aria-hidden="true">😎</span></h1>
+        <h1><span data-i18n="food_h1">غذا کجا بریم؟</span> <span class="sticker" aria-hidden="true">😎</span></h1>
 
         <div class="options" id="options">
-          <button class="opt" type="button" data-value="fastfood"><span class="emo" aria-hidden="true">🍕</span>فست فود</button>
-          <button class="opt" type="button" data-value="restaurant"><span class="emo" aria-hidden="true">🍗</span>رستوران</button>
-          <button class="opt" type="button" data-value="cafe"><span class="emo" aria-hidden="true">☕</span>کافی‌شاپ</button>
-          <button class="opt" type="button" data-value="car"><span class="emo" aria-hidden="true">🚘</span>تو ماشین</button>
+          <button class="opt" type="button" data-value="fastfood"><span class="emo" aria-hidden="true">🍕</span><span data-i18n="o_fastfood">فست فود</span></button>
+          <button class="opt" type="button" data-value="restaurant"><span class="emo" aria-hidden="true">🍗</span><span data-i18n="o_restaurant">رستوران</span></button>
+          <button class="opt" type="button" data-value="cafe"><span class="emo" aria-hidden="true">☕</span><span data-i18n="o_cafe">کافی‌شاپ</span></button>
+          <button class="opt" type="button" data-value="car"><span class="emo" aria-hidden="true">🚘</span><span data-i18n="o_car">تو ماشین</span></button>
         </div>
       </div>
     </section>
 
-    <!-- ============ جای خالی: صفحه‌ی «قرار دوم» (بعداً ساخته می‌شه) ============ -->
-    <!-- ============ جای خالی: صفحه‌ی «قرار سوم» (بعداً ساخته می‌شه) ============ -->
-    <!-- ============ جای خالی: صفحه‌ی «قرار چهارم» (بعداً ساخته می‌شه) ============
-         قالب آماده برای کپی کردن (برای هر کدوم یه id جدا بذار، مثلاً page-date-2):
-         <section class="page" id="page-date-2">
-           <div class="card">
-             <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg3)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
-             ... محتوا ...
-           </div>
-         </section>
-         بعد از ساختن، id اون رو توی DATE_PAGES پایین کد (جلوی second یا third یا fourth) بذار.
-    -->
+    <!-- ============ صفحه‌ی قرار دوم (وقتی «دوم» انتخاب بشه) ============ -->
+    <section class="page" id="page-date-2">
+      <div class="card">
+        <button class="back" type="button" data-back="page-which"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="back">بازگشت</span></button>
+        <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg5)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
+
+        <h1><span data-i18n="d2_h1">این بار چی‌کار کنیم؟</span> <span class="sticker" aria-hidden="true">😊</span></h1>
+
+        <div class="options" id="activity-options">
+          <button class="opt" type="button" data-value="cinema"><span class="emo" aria-hidden="true">🎬</span><span data-i18n="o_cinema">سینما</span></button>
+          <button class="opt" type="button" data-value="bookcafe"><span class="emo" aria-hidden="true">📚</span><span data-i18n="o_bookcafe">کافه‌کتاب</span></button>
+          <button class="opt" type="button" data-value="museum"><span class="emo" aria-hidden="true">🎨</span><span data-i18n="o_museum">موزه یا گالری</span></button>
+          <button class="opt" type="button" data-value="park"><span class="emo" aria-hidden="true">🌳</span><span data-i18n="o_park">پارک</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ صفحه‌ی قرار سوم: شاد و بامزه (وقتی «سوم» انتخاب بشه) ============ -->
+    <section class="page" id="page-date-3">
+      <div class="card">
+        <button class="back" type="button" data-back="page-which"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="back">بازگشت</span></button>
+        <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg6)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
+
+        <h1><span data-i18n="d3_h1">شاد و بامزه باشیم؟</span> <span class="sticker" aria-hidden="true">😎</span></h1>
+
+        <div class="options" id="fun-options">
+          <button class="opt" type="button" data-value="bowling"><span class="emo" aria-hidden="true">🎳</span><span data-i18n="o_bowling">بولینگ</span></button>
+          <button class="opt" type="button" data-value="funfair"><span class="emo" aria-hidden="true">🎡</span><span data-i18n="o_funfair">شهربازی</span></button>
+          <button class="opt" type="button" data-value="picnic"><span class="emo" aria-hidden="true">🧺</span><span data-i18n="o_picnic">پیک‌نیک</span></button>
+          <button class="opt" type="button" data-value="workshop"><span class="emo" aria-hidden="true">🏺</span><span data-i18n="o_workshop">کارگاه مشترک</span><span class="hint" data-i18n="h_workshop">(سفال، نقاشی)</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ صفحه‌ی قرار چهارم: خاص‌تر (وقتی «چهارم» انتخاب بشه) ============ -->
+    <section class="page" id="page-date-4">
+      <div class="card">
+        <button class="back" type="button" data-back="page-which"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="back">بازگشت</span></button>
+        <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg7)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
+
+        <h1><span data-i18n="d4_h1">یه قرار خاص‌تر؟</span> <span class="sticker" aria-hidden="true">😘</span></h1>
+
+        <div class="options" id="special-options">
+          <button class="opt" type="button" data-value="dinner"><span class="emo" aria-hidden="true">🕯️</span><span data-i18n="o_dinner">شام دو نفره</span></button>
+          <button class="opt" type="button" data-value="nightout"><span class="emo" aria-hidden="true">🌃</span><span data-i18n="o_nightout">شب‌گردی</span><span class="hint" data-i18n="h_nightout">(یه جای خوش‌منظره)</span></button>
+          <button class="opt" type="button" data-value="daytrip"><span class="emo" aria-hidden="true">🚗</span><span data-i18n="o_daytrip">سفر یک‌روزه</span></button>
+          <button class="opt" type="button" data-value="surprise"><span class="emo" aria-hidden="true">🎁</span><span data-i18n="o_surprise">سورپرایز من</span></button>
+        </div>
+      </div>
+    </section>
 
     <!-- ============ صفحه‌ی آخر ============ -->
     <section class="page" id="page-final">
       <div class="card">
         <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg4)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
-        <p class="lead">پس قرارمون ثابت شد</p>
-        <p class="sub">خیلی خوشحالم کردی 💖</p>
+        <p class="lead" data-i18n="final_lead">پس قرارمون ثابت شد</p>
+        <p class="sub" data-i18n="final_sub">خیلی خوشحالم کردی 💖</p>
       </div>
     </section>
 
@@ -656,7 +882,8 @@
     }
 
     function tick(now) {
-      const dt = Math.min((now - last) / 16.667, 3);
+      // dt هیچ‌وقت منفی نشه (گاهی زمان فریم کمی عقب‌تر از last میاد)
+      const dt = Math.max(0, Math.min((now - last) / 16.667, 3));
       last = now;
       ctx.clearRect(0, 0, W, H);
 
@@ -670,7 +897,7 @@
         ctx.translate(p.x, p.y);
 
         if (p.type === 'ring') {
-          const r = p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - k, 3));
+          const r = Math.max(0, p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - k, 3)));
           ctx.globalAlpha = (1 - k) * .9;
           ctx.lineWidth = 4 * (1 - k) + .8;
           ctx.strokeStyle = '#ff5c93';
@@ -792,25 +1019,37 @@
        رفتن بین صفحه‌ها
        ===================================================== */
     // مسیر بعد از «قرار چندمتونه؟»
-    // اول ← صفحه‌ی غذا. بقیه رو بعداً می‌سازیم؛ تا اون موقع می‌رن صفحه‌ی آخر.
-    // وقتی صفحه‌ی قرار دوم/سوم/چهارم ساخته شد، idش رو جای 'page-final' بذار.
+    // اول ← صفحه‌ی غذا، دوم ← صفحه‌ی قرار دوم. بقیه رو بعداً می‌سازیم؛ تا اون موقع می‌رن صفحه‌ی آخر.
+    // وقتی صفحه‌ی قرار سوم/چهارم ساخته شد، idش رو جای 'page-final' بذار.
     const DATE_PAGES = {
       first:  'page-food',
-      second: 'page-final',   // TODO: صفحه‌ی قرار دوم
-      third:  'page-final',   // TODO: صفحه‌ی قرار سوم
-      fourth: 'page-final'    // TODO: صفحه‌ی قرار چهارم
+      second: 'page-date-2',
+      third:  'page-date-3',
+      fourth: 'page-date-4'
     };
 
     // جواب‌های انتخاب‌شده (برای استفاده توی صفحه‌های بعدی)
     const choices = {};
 
+    // تابع‌هایی که باکس‌های یه صفحه‌ی انتخاب رو به حالت اول برمی‌گردونن (برای دکمه‌ی بازگشت)
+    const resetters = {};
+    let navBusy = false;
+
     function goTo(id) {
+      if (navBusy) return;
       const current = document.querySelector('.page.active');
       const next = document.getElementById(id);
+      if (!current || !next || current === next) return;
+      navBusy = true;
       current.classList.add('leaving');
       setTimeout(() => {
         current.classList.remove('active', 'leaving');
+        // اگه برگشتیم به یه صفحه‌ی انتخاب، باکس‌ها دوباره قابل انتخاب بشن
+        next.querySelectorAll('.options').forEach((o) => { if (resetters[o.id]) resetters[o.id](); });
         next.classList.add('active');
+        navBusy = false;
+        // صفحه‌ی اسم: توی کامپیوتر مستقیم روی فیلد می‌ره؛ توی گوشی نه، تا کیبورد ناگهانی باز نشه
+        if (next.id === 'page-name') safe(() => { if (matchMedia('(hover: hover)').matches) nameInput.focus({ preventScroll: true }); });
         // یه انفجار قلب موقع ورود به هر صفحه
         setTimeout(() => safe(() => burst(innerWidth / 2, innerHeight / 2, 16, Math.min(260, innerWidth * .55))), 500);
       }, reduceMotion ? 0 : 450);
@@ -825,11 +1064,7 @@
 
     const YES_SCALE = [1, 1.25, 1.55, 1.9];  // اندازه‌ی «بله» در هر مرحله
     const NO_SCALE  = [1, .8, .62, .5];      // اندازه‌ی «نه» در هر مرحله
-    const MESSAGES  = [
-      'خواهش می‌کنم خانم گل 🥺',
-      'بازم بهش فکر کن 💭',
-      'من بله می‌خوام 💖'
-    ];
+    const NO_MAX    = 3;                     // بعد از ۳ بار «نه» دیگه کار نمی‌کنه (متن پیام‌ها توی T هست)
 
     let noCount = 0;
 
@@ -840,8 +1075,11 @@
     // تا وقتی خالیه، چیزی ارسال نمی‌شه و صفحه عادی کار می‌کنه.
     const SAVE_URL = 'https://love-answers.mohammadmahdishamsi0698.workers.dev';
 
-    // اسم آدم از روی لینک خونده می‌شه:  ...index.html?who=sara
-    const WHO = (() => {
+    // اسم آدم: اول از روی لینک (?who=sara) پر می‌شه و بعد توی صفحه‌ی اسم هم می‌تونه عوضش کنه
+    let LANG = 'fa';
+    // یه شناسه‌ی تصادفی کوتاه برای هر بازدید؛ تا «بله» و «اسم» یه نفر توی لاگ به هم وصل بشن
+    const SID = Math.random().toString(36).slice(2, 10);
+    let WHO = (() => {
       try { return (new URLSearchParams(location.search).get('who') || '').slice(0, 40); }
       catch (err) { return ''; }
     })();
@@ -853,14 +1091,14 @@
         fetch(SAVE_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify(Object.assign({ who: WHO, noClicks: noCount }, data)),
+          body: JSON.stringify(Object.assign({ who: WHO, noClicks: noCount, lang: LANG, sid: SID }, data)),
           keepalive: true
         }).catch(() => {});
       });
     }
 
     noBtn.addEventListener('click', () => {
-      if (noCount >= MESSAGES.length) return;
+      if (noCount >= NO_MAX) return;
 
       noCount++;
       yesBtn.style.setProperty('--yes', YES_SCALE[noCount]);
@@ -868,8 +1106,8 @@
 
       // پیام جدید زیر پیام قبلی اضافه می‌شود
       const p = document.createElement('p');
-      p.textContent = MESSAGES[noCount - 1];
-      if (noCount === MESSAGES.length) p.classList.add('final');
+      p.textContent = T[LANG].msgs[noCount - 1];
+      if (noCount === NO_MAX) p.classList.add('final');
       msgs.appendChild(p);
 
       // یه تکون کوچولو به «بله»
@@ -878,52 +1116,72 @@
       yesBtn.classList.add('bump');
 
       // بار آخر: دکمه‌ی «نه» دیگه کار نمی‌کنه
-      if (noCount === MESSAGES.length) noBtn.disabled = true;
+      if (noCount === NO_MAX) noBtn.disabled = true;
     });
 
     /* =====================================================
-       صفحه‌ی دوم: قرار چندمتونه؟
+       صفحه‌های انتخاب (باکس‌های چهارتایی)
+       همه با یه تابع کار می‌کنن: روی یه باکس بزنی، انتخاب ذخیره می‌شه،
+       باکس قرمز می‌شه و بعد از یه ثانیه می‌ره صفحه‌ی بعدی.
+       برای صفحه‌ی جدید فقط یه bindChoice دیگه اضافه کن.
        ===================================================== */
-    const dateBtns = [...document.querySelectorAll('#date-options .opt')];
-    let datePicked = false;
+    function bindChoice(containerId, onPick, nextPage) {
+      const btns = [...document.querySelectorAll('#' + containerId + ' .opt')];
+      let done = false;
 
-    dateBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (datePicked) return;
-        datePicked = true;
-        choices.date = btn.dataset.value;
-        saveAnswer({ event: 'date', date: choices.date });
+      // با دکمه‌ی بازگشت که برگشتیم، همه‌چی مثل اول بشه
+      resetters[containerId] = () => {
+        done = false;
+        btns.forEach((b) => { b.disabled = false; b.classList.remove('dim', 'selected'); });
+      };
 
-        dateBtns.forEach((b) => { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
-        btn.classList.add('selected');
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (done) return;
+          done = true;
+          const value = btn.dataset.value;
+          onPick(value);
 
-        const r = btn.getBoundingClientRect();
-        safe(() => burst(r.left + r.width / 2, r.top + r.height / 2, 14, Math.min(200, innerWidth * .45)));
-        setTimeout(() => goTo(DATE_PAGES[choices.date] || 'page-final'), 1000);
+          btns.forEach((b) => { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
+          btn.classList.add('selected');
+
+          const r = btn.getBoundingClientRect();
+          safe(() => burst(r.left + r.width / 2, r.top + r.height / 2, 14, Math.min(200, innerWidth * .45)));
+          setTimeout(() => goTo(typeof nextPage === 'function' ? nextPage(value) : nextPage), 1000);
+        });
       });
-    });
+    }
 
-    /* =====================================================
-       صفحه‌ی غذا (وقتی «اول» انتخاب شده)
-       ===================================================== */
-    const optBtns = [...document.querySelectorAll('#options .opt')];
-    let picked = false;
+    // صفحه‌ی «قرار چندمتونه؟»
+    bindChoice('date-options', (v) => {
+      choices.date = v;
+      saveAnswer({ event: 'date', date: v });
+    }, (v) => DATE_PAGES[v] || 'page-final');
 
-    optBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (picked) return;
-        picked = true;
-        choices.food = btn.dataset.value;
-        saveAnswer({ event: 'food', food: choices.food, date: choices.date });
+    // صفحه‌ی غذا (قرار اول)
+    bindChoice('options', (v) => {
+      choices.food = v;
+      saveAnswer({ event: 'food', food: v, date: choices.date });
+    }, 'page-final');
 
-        optBtns.forEach((b) => { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
-        btn.classList.add('selected');
+    // صفحه‌ی قرار دوم: سینما، کافه‌کتاب، موزه یا گالری، پارک
+    bindChoice('activity-options', (v) => {
+      choices.activity = v;
+      saveAnswer({ event: 'activity', activity: v, date: choices.date });
+    }, 'page-final');
 
-        const r = btn.getBoundingClientRect();
-        safe(() => burst(r.left + r.width / 2, r.top + r.height / 2, 14, Math.min(200, innerWidth * .45)));
-        setTimeout(() => goTo('page-final'), 1000);
-      });
-    });
+    // صفحه‌ی قرار سوم: بولینگ، شهربازی، پیک‌نیک، کارگاه مشترک
+    // (از همون رویداد 'activity' استفاده می‌کنه؛ date: 'third' مشخص می‌کنه مال کدوم قراره)
+    bindChoice('fun-options', (v) => {
+      choices.activity = v;
+      saveAnswer({ event: 'activity', activity: v, date: choices.date });
+    }, 'page-final');
+
+    // صفحه‌ی قرار چهارم: شام دو نفره، شب‌گردی، سفر یک‌روزه، سورپرایز من
+    bindChoice('special-options', (v) => {
+      choices.activity = v;
+      saveAnswer({ event: 'activity', activity: v, date: choices.date });
+    }, 'page-final');
 
     yesBtn.addEventListener('click', () => {
       saveAnswer({ event: 'yes' });
@@ -931,8 +1189,159 @@
       noBtn.disabled = true;
       const r = yesBtn.getBoundingClientRect();
       safe(() => burst(r.left + r.width / 2, r.top + r.height / 2, 22, Math.min(240, innerWidth * .55)));
-      setTimeout(() => goTo('page-which'), reduceMotion ? 0 : 900);
+      setTimeout(() => goTo('page-name'), reduceMotion ? 0 : 900);
     });
+
+    /* =====================================================
+       زبان‌ها: فارسی، عربی، انگلیسی
+       متن‌های هر صفحه با data-i18n="کلید" علامت خورده و از این جدول پر می‌شن.
+       برای زبان جدید فقط یه بلوک دیگه به T و LANG_META اضافه کن.
+       ===================================================== */
+    const LANG_META = {
+      fa: { name: 'فارسی',   dir: 'rtl' },
+      ar: { name: 'العربية', dir: 'rtl' },
+      en: { name: 'English', dir: 'ltr' }
+    };
+    const T = {
+      fa: {
+        title: 'یه سوال کوچولو 💖', lang_aria: 'زبان', back: 'بازگشت',
+        name_h1: 'فرشته خانم کیه؟', name_sub: 'خیلی خوشحال شدم! اسمتون رو بفرمایید 💌', name_ph: 'اسمتون...', name_go: 'ادامه',
+        ask_h1: 'قرار بذاریم؟؟؟', yes: 'بله', no: 'نه',
+        msgs: ['خواهش می‌کنم خانم گل 🥺', 'بازم بهش فکر کن 💭', 'من بله می‌خوام 💖'],
+        which_h1: 'قرار چندمتونه؟', o_first: 'اول', o_second: 'دوم', o_third: 'سوم', o_fourth: 'چهارم',
+        food_h1: 'غذا کجا بریم؟', o_fastfood: 'فست فود', o_restaurant: 'رستوران', o_cafe: 'کافی‌شاپ', o_car: 'تو ماشین',
+        d2_h1: 'این بار چی‌کار کنیم؟', o_cinema: 'سینما', o_bookcafe: 'کافه‌کتاب', o_museum: 'موزه یا گالری', o_park: 'پارک',
+        d3_h1: 'شاد و بامزه باشیم؟', o_bowling: 'بولینگ', o_funfair: 'شهربازی', o_picnic: 'پیک‌نیک', o_workshop: 'کارگاه مشترک', h_workshop: '(سفال، نقاشی)',
+        d4_h1: 'یه قرار خاص‌تر؟', o_dinner: 'شام دو نفره', o_nightout: 'شب‌گردی', h_nightout: '(یه جای خوش‌منظره)', o_daytrip: 'سفر یک‌روزه', o_surprise: 'سورپرایز من',
+        final_lead: 'پس قرارمون ثابت شد', final_sub: 'خیلی خوشحالم کردی 💖'
+      },
+      ar: {
+        title: 'سؤال صغير 💖', lang_aria: 'اللغة', back: 'رجوع',
+        name_h1: 'من هي ملاكي؟', name_sub: 'سعدتُ كثيراً! تفضّلي بإخباري باسمك الكريم 💌', name_ph: 'اسمك الكريم...', name_go: 'متابعة',
+        ask_h1: 'هل نحدّد موعداً؟؟؟', yes: 'نعم', no: 'لا',
+        msgs: ['أرجوكِ يا وردتي 🥺', 'فكّري مرة أخرى 💭', 'أنا أريد «نعم» 💖'],
+        which_h1: 'أيّ موعد هذا؟', o_first: 'الأول', o_second: 'الثاني', o_third: 'الثالث', o_fourth: 'الرابع',
+        food_h1: 'أين نتناول الطعام؟', o_fastfood: 'وجبات سريعة', o_restaurant: 'مطعم', o_cafe: 'مقهى', o_car: 'في السيارة',
+        d2_h1: 'ماذا نفعل هذه المرة؟', o_cinema: 'سينما', o_bookcafe: 'مقهى كتب', o_museum: 'متحف أو معرض', o_park: 'حديقة',
+        d3_h1: 'نمرح قليلاً؟', o_bowling: 'بولينغ', o_funfair: 'مدينة ملاهي', o_picnic: 'نزهة', o_workshop: 'ورشة مشتركة', h_workshop: '(فخّار، رسم)',
+        d4_h1: 'موعد أكثر تميّزاً؟', o_dinner: 'عشاء لشخصين', o_nightout: 'جولة ليلية', h_nightout: '(مكان بإطلالة جميلة)', o_daytrip: 'رحلة ليوم واحد', o_surprise: 'مفاجأتي',
+        final_lead: 'إذن اتفقنا على موعدنا', final_sub: 'أسعدتِني كثيراً 💖'
+      },
+      en: {
+        title: 'A little question 💖', lang_aria: 'Language', back: 'Back',
+        name_h1: "Who's my angel?", name_sub: "I'm so happy! May I know your name? 💌", name_ph: 'Your name, please...', name_go: 'Continue',
+        ask_h1: 'Shall we go on a date???', yes: 'Yes', no: 'No',
+        msgs: ['Pretty please, my flower 🥺', 'Think about it again 💭', 'I really want a yes 💖'],
+        which_h1: 'Which date is this?', o_first: 'First', o_second: 'Second', o_third: 'Third', o_fourth: 'Fourth',
+        food_h1: 'Where shall we eat?', o_fastfood: 'Fast food', o_restaurant: 'Restaurant', o_cafe: 'Café', o_car: 'In the car',
+        d2_h1: 'What shall we do this time?', o_cinema: 'Cinema', o_bookcafe: 'Book café', o_museum: 'Museum or gallery', o_park: 'Park',
+        d3_h1: 'Something fun?', o_bowling: 'Bowling', o_funfair: 'Fun fair', o_picnic: 'Picnic', o_workshop: 'Shared workshop', h_workshop: '(pottery, painting)',
+        d4_h1: 'Something more special?', o_dinner: 'Dinner for two', o_nightout: 'Night out', h_nightout: '(somewhere with a view)', o_daytrip: 'Day trip', o_surprise: 'My surprise',
+        final_lead: "So it's a date!", final_sub: 'You made me so happy 💖'
+      }
+    };
+
+    const langBox  = document.getElementById('lang');
+    const langBtn  = document.getElementById('lang-btn');
+    const langMenu = document.getElementById('lang-menu');
+    const langCur  = document.getElementById('lang-cur');
+    const nameForm  = document.getElementById('name-form');
+    const nameInput = document.getElementById('name-input');
+    const nameGo    = document.getElementById('name-go');
+
+    function applyLang(lang) {
+      if (!T[lang]) lang = 'fa';
+      LANG = lang;
+      const t = T[lang];
+      const root = document.documentElement;
+      root.lang = lang;
+      root.dir = LANG_META[lang].dir;
+      document.title = t.title;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const v = t[el.dataset.i18n];
+        if (typeof v === 'string') el.textContent = v;
+      });
+      nameInput.placeholder = t.name_ph;
+      nameInput.setAttribute('aria-label', t.name_h1);
+      document.querySelectorAll('.back').forEach((b) => b.setAttribute('aria-label', t.back));
+
+      langBtn.setAttribute('aria-label', t.lang_aria);
+      langCur.textContent = LANG_META[lang].name;
+      langMenu.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-current', b.dataset.lang === lang ? 'true' : 'false'));
+
+      // پیام‌های «نه» که تا الان نشون داده شدن، به زبان جدید
+      msgs.textContent = '';
+      for (let i = 0; i < noCount; i++) {
+        const p = document.createElement('p');
+        p.textContent = t.msgs[i];
+        if (i + 1 === NO_MAX) p.classList.add('final');
+        msgs.appendChild(p);
+      }
+      try { localStorage.setItem('love-lang', lang); } catch (err) { /* ذخیره نشد؛ مشکلی نیست */ }
+    }
+
+    // منوی زبان
+    function setLangMenu(open) {
+      langMenu.hidden = !open;
+      langBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    langBtn.addEventListener('click', (e) => { e.stopPropagation(); setLangMenu(langMenu.hidden); });
+    langMenu.querySelectorAll('[data-lang]').forEach((b) => {
+      b.addEventListener('click', () => { applyLang(b.dataset.lang); setLangMenu(false); });
+    });
+    document.addEventListener('click', (e) => { if (!langBox.contains(e.target)) setLangMenu(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') setLangMenu(false); });
+
+    /* =====================================================
+       صفحه‌ی اسم: قبل از شروع اسمش رو می‌گیریم و به ورکر می‌فرستیم
+       ===================================================== */
+    const cleanName = (v) => String(v || '').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
+    let nameSent = false;
+
+    nameInput.value = cleanName(WHO);                 // اگه توی لینک ?who= بود، از قبل پر باشه
+    const syncNameBtn = () => { nameGo.disabled = !cleanName(nameInput.value); };
+    nameInput.addEventListener('input', syncNameBtn);
+    syncNameBtn();
+
+    // نکته: عمداً از <form> و رویداد submit استفاده نشده؛ پیش‌نمایش‌های داخل اپ (iframe ایزوله)
+    // ارسال فرم رو بلاک می‌کنن و دکمه هیچ کاری نمی‌کرد. کلیک و Enter رو مستقیم می‌گیریم.
+    function submitName() {
+      const name = cleanName(nameInput.value);
+      if (!name || nameSent) return;
+      nameSent = true;
+      WHO = name;
+      saveAnswer({ event: 'name', who: name });
+      nameInput.blur();
+      nameGo.disabled = true;
+      const r = nameGo.getBoundingClientRect();
+      safe(() => burst(r.left + r.width / 2, r.top + r.height / 2, 14, Math.min(200, innerWidth * .45)));
+      setTimeout(() => goTo('page-which'), reduceMotion ? 0 : 800);
+    }
+    nameGo.addEventListener('click', submitName);
+    nameInput.addEventListener('keydown', (e) => {
+      // Enter؛ ولی نه وقتی که کیبورد فارسی/عربی هنوز داره کلمه رو می‌سازه (IME)
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submitName(); }
+    });
+
+    /* =====================================================
+       دکمه‌ی بازگشت
+       ===================================================== */
+    document.querySelectorAll('.back').forEach((b) => {
+      b.addEventListener('click', () => goTo(b.dataset.back));
+    });
+
+    // زبان اولیه: اول ?lang=en توی لینک، بعد انتخاب قبلی خود آدم، وگرنه فارسی
+    (() => {
+      let initial = 'fa';
+      try {
+        const q = new URLSearchParams(location.search).get('lang');
+        const saved = localStorage.getItem('love-lang');
+        if (q && T[q]) initial = q;
+        else if (saved && T[saved]) initial = saved;
+      } catch (err) { /* مشکلی نیست؛ فارسی */ }
+      applyLang(initial);
+    })();
   </script>
 </body>
 </html>
