@@ -33,6 +33,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body { height: 100%; }
+    html { background: #ffc6da; }
 
     body {
       font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
@@ -41,12 +42,18 @@
       -webkit-user-select: none;
       user-select: none;
       -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
+      z-index: -1;
+      pointer-events: none;
       background:
         radial-gradient(60vmax 60vmax at 12% 8%,  #ffeef5 0, transparent 60%),
         radial-gradient(55vmax 55vmax at 92% 88%, #ff9fc0 0, transparent 62%),
         linear-gradient(160deg, var(--pink-200), var(--pink-300) 55%, #ffc6da);
-      background-attachment: fixed;
-      -webkit-tap-highlight-color: transparent;
     }
 
     /* ---------- لایه‌های پس‌زمینه و افکت ---------- */
@@ -59,6 +66,7 @@
     #hearts      { z-index: 0; }
     #burst-layer { z-index: 5; }
     #fx {
+      contain: strict;
       position: fixed;
       top: 0; right: 0; bottom: 0; left: 0;
       width: 100%;
@@ -75,9 +83,8 @@
       opacity: 0;
       animation: float var(--dur) linear forwards;
       will-change: transform, opacity;
-      filter: drop-shadow(0 4px 6px rgba(200, 20, 70, .25));
     }
-    .heart svg, .burst svg { width: 100%; height: 100%; display: block; }
+    .heart svg, .burst svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
     @keyframes float {
       0%   { transform: translate3d(0, 0, 0) rotate(-12deg); opacity: 0; }
@@ -91,7 +98,6 @@
       position: absolute;
       width: var(--s);
       height: var(--s);
-      filter: drop-shadow(0 3px 5px rgba(200, 20, 70, .3));
     }
 
     /* قلب‌های ریز ثابت پشت صحنه (فقط CSS؛ بدون جاوااسکریپت هم کار می‌کنن) */
@@ -110,6 +116,20 @@
       0%, 100% { transform: translateY(0) scale(.9); opacity: .22; }
       50%      { transform: translateY(-16px) scale(1.1); opacity: .7; }
     }
+
+    /* ---------- حالت سبک: خودکار روی گوشی‌های ضعیف (ظاهر تقریباً همونه، فقط بدون بلور و فیلتر) ---------- */
+    html.lite .card {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: linear-gradient(140deg, rgba(255, 255, 255, .66), rgba(255, 255, 255, .5) 45%, rgba(255, 255, 255, .42));
+      box-shadow: 0 14px 30px rgba(214, 51, 108, .24), inset 0 1px 0 rgba(255, 255, 255, .9);
+    }
+    html.lite .lang-btn, html.lite .lang-menu { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    html.lite .lang-btn { background: rgba(255, 255, 255, .72); }
+    html.lite .badge { filter: none; }
+    html.lite .sticker { filter: none; text-shadow: 0 2px 6px rgba(190, 30, 80, .3); }
+    html.lite .tiny i:nth-child(even) { display: none; }
+    html.lite .page.active { animation-duration: .4s; }
 
     .noscript-note {
       position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
@@ -215,6 +235,15 @@
       font-weight: 700;
     }
 
+    /* صفحه‌ی آخر: نوشته درشت‌تر و بالاتر (نزدیک قلب)، نه وسط باکس */
+    #page-final .card {
+      justify-content: flex-start;
+      padding-top: clamp(92px, 17%, 130px);
+      gap: 14px;
+    }
+    #page-final .lead { font-size: clamp(3rem, 14.5vw, 5.2rem); line-height: 1.45; }
+    #page-final .sub  { font-size: clamp(1.5rem, 6.6vw, 2.2rem); line-height: 1.8; }
+
     /* استیکر کنار سوال */
     .sticker {
       display: inline-block;
@@ -259,15 +288,25 @@
       color: #fff;
       background: linear-gradient(135deg, var(--red-1), var(--red-2));
       box-shadow: 0 8px 22px rgba(224, 21, 63, .4), inset 0 1px 0 rgba(255, 255, 255, .45);
+      position: relative;
+    }
+    #yes::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      border-radius: inherit;
+      box-shadow: 0 10px 34px rgba(224, 21, 63, .65);
+      opacity: 0;
+      pointer-events: none;
       animation: glow 2s ease-in-out infinite;
     }
     #yes:hover  { transform: translateY(-2px) scale(1.04); }
     #yes:active { transform: scale(.96); }
-    #yes.bump   { animation: bump .5s ease, glow 2s ease-in-out infinite; }
+    #yes.bump   { animation: bump .5s ease; }
 
     @keyframes glow {
-      0%, 100% { box-shadow: 0 8px 22px rgba(224, 21, 63, .4), inset 0 1px 0 rgba(255, 255, 255, .45); }
-      50%      { box-shadow: 0 10px 34px rgba(224, 21, 63, .65), inset 0 1px 0 rgba(255, 255, 255, .45); }
+      0%, 100% { opacity: 0; }
+      50%      { opacity: 1; }
     }
     @keyframes bump {
       0%   { transform: scale(1); }
@@ -490,6 +529,78 @@
     .lang-menu button:hover { background: rgba(255, 90, 118, .14); }
     .lang-menu button[aria-current="true"] { font-weight: 800; background: rgba(255, 90, 118, .2); }
 
+    /* ---------- صفحه‌ی برنامه‌ریزی: روز، ساعت، پیام ---------- */
+    #page-plan .card { justify-content: flex-start; gap: 12px; }
+    #page-plan h1 { font-size: clamp(1.7rem, 7.4vw, 2.6rem); }
+    .plan-summary {
+      font-size: clamp(1rem, 4.2vw, 1.2rem);
+      font-weight: 800;
+      color: #be123c;
+      line-height: 1.6;
+    }
+    .plan-block { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+    .plan-label {
+      font-size: clamp(.95rem, 4vw, 1.1rem);
+      font-weight: 800;
+      color: var(--rose-text);
+      text-align: start;
+    }
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-height: 54px;
+      padding: .45em .3em;
+      font-size: clamp(.9rem, 3.8vw, 1.05rem);
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--rose-text);
+      border: 1px solid rgba(255, 255, 255, .85);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .62);
+      box-shadow: 0 5px 14px rgba(214, 51, 108, .14), inset 0 1px 0 rgba(255, 255, 255, .95);
+      transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background .25s ease, color .25s ease, box-shadow .25s ease;
+    }
+    .chip small { font-size: .74em; font-weight: 600; opacity: .8; }
+    .chip.any { grid-column: 1 / -1; min-height: 44px; flex-direction: row; gap: 6px; }
+    .chip:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .9); }
+    .chip:active { transform: scale(.96); }
+    .chip.selected {
+      color: #fff;
+      background: linear-gradient(135deg, var(--red-1), var(--red-2));
+      box-shadow: 0 8px 20px rgba(224, 21, 63, .4), inset 0 1px 0 rgba(255, 255, 255, .45);
+      transform: scale(1.04);
+    }
+    .plan-note { max-width: 100%; font-size: max(16px, 1.05rem); padding: .6em 1em; }
+    #plan-go { font-size: clamp(1.15rem, 5.2vw, 1.5rem); padding: .55em 1.4em; white-space: nowrap; }
+
+    /* خلاصه‌ی قرار توی صفحه‌ی آخر */
+    .final-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 6px;
+      padding: .7em 1.3em;
+      border-radius: 26px;
+      color: var(--rose-text);
+      font-weight: 800;
+      font-size: clamp(1.05rem, 4.6vw, 1.35rem);
+      line-height: 1.7;
+      background: rgba(255, 255, 255, .55);
+      border: 1px solid rgba(255, 255, 255, .85);
+      box-shadow: 0 8px 22px rgba(214, 51, 108, .16), inset 0 1px 0 rgba(255, 255, 255, .95);
+    }
+    .final-summary[hidden] { display: none; }
+    .final-summary .note { font-size: .8em; font-weight: 600; opacity: .85; }
+
     /* ---------- صفحه‌ی بزرگ (کامپیوتر و تبلت): باکس، متن و دکمه‌ها درشت‌تر ---------- */
     @media (min-width: 700px) and (min-height: 561px) {
       :root {
@@ -511,6 +622,17 @@
       .name-form { width: min(100%, 400px); }
       .name-input { font-size: 1.6rem; }
       .go { font-size: 1.7rem; }
+      #page-plan h1 { font-size: 3rem; }
+      .plan-summary { font-size: 1.5rem; }
+      .plan-label { font-size: 1.25rem; }
+      .chips { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .chip { font-size: 1.2rem; min-height: 66px; border-radius: 24px; }
+      .chip.any { min-height: 52px; }
+      .plan-note { font-size: 1.3rem; }
+      #plan-go { font-size: 1.7rem; }
+      .final-summary { font-size: 1.7rem; }
+      #page-final .lead { font-size: 5.8rem; }
+      #page-final .sub  { font-size: 2.5rem; }
       .back { font-size: 1.1rem; top: 18px; }
       html[dir="rtl"] .back { right: 22px; }
       html[dir="ltr"] .back { left: 22px; }
@@ -702,12 +824,36 @@
       </div>
     </section>
 
+    <!-- ============ صفحه‌ی برنامه‌ریزی: بعد از انتخاب برنامه‌ی هر قرار ============ -->
+    <section class="page" id="page-plan">
+      <div class="card">
+        <button class="back" type="button" data-back="__choice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="back">بازگشت</span></button>
+        <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg9" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg9)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
+
+        <h1><span data-i18n="plan_h1">کی بریم؟</span> <span class="sticker" aria-hidden="true">🗓️</span></h1>
+        <p class="plan-summary" id="plan-summary"></p>
+
+        <div class="plan-block">
+          <p class="plan-label" data-i18n="plan_day">کدوم روز؟</p>
+          <div class="chips" id="day-chips"></div>
+        </div>
+        <div class="plan-block">
+          <p class="plan-label" data-i18n="plan_time">چه ساعتی؟</p>
+          <div class="chips" id="time-chips"></div>
+        </div>
+
+        <input class="name-input plan-note" id="plan-note" type="text" autocomplete="off" maxlength="80" enterkeyhint="done" spellcheck="false">
+        <button class="go" id="plan-go" type="button" disabled data-i18n="plan_go">ثبت قرار 💖</button>
+      </div>
+    </section>
+
     <!-- ============ صفحه‌ی آخر ============ -->
     <section class="page" id="page-final">
       <div class="card">
         <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg4)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
         <p class="lead" data-i18n="final_lead">پس قرارمون ثابت شد</p>
         <p class="sub" data-i18n="final_sub">خیلی خوشحالم کردی 💖</p>
+        <div class="final-summary" id="final-summary" hidden></div>
       </div>
     </section>
 
@@ -728,18 +874,46 @@
     // اگه یه افکت روی یه مرورگر خطا داد، نباید جلوی کار دکمه‌ها رو بگیره
     const safe = (fn) => { try { fn(); } catch (err) { if (window.console) console.warn(err); } };
 
+    /* =====================================================
+       حالت سبک: روی گوشی‌های ضعیف (رم/پردازنده‌ی کم) یا وقتی فریم‌ریت پایینه، خودکار روشن می‌شه
+       (برای تست دستی: آدرس رو با ?fx=lite یا ?fx=full باز کن)
+       ===================================================== */
+    const root = document.documentElement;
+    let LITE = false;
+    (function detectLite() {
+      let forced = null, saved = null;
+      try { forced = new URLSearchParams(location.search).get('fx'); } catch (e) { /* مرورگر قدیمی */ }
+      try { saved = localStorage.getItem('fxLite'); } catch (e) { /* حافظه در دسترس نیست */ }
+      const weak = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+                   (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+      LITE = forced === 'lite' ? true : forced === 'full' ? false : (saved === '1' || !!weak);
+      root.classList.toggle('lite', LITE);
+    })();
+    function goLite() {
+      if (LITE) return;
+      LITE = true;
+      root.classList.add('lite');
+      try { localStorage.setItem('fxLite', '1'); } catch (e) { /* مهم نیست */ }
+      safe(() => { resizeFx(true); trimHearts(); });
+    }
+
     // قلب‌های قرمز (SVG مستقل؛ بدون وابستگی به جای دیگه‌ی صفحه)
     const HEART_D = 'M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z';
     const HEART_COLORS = ['#e11d48', '#dc2626', '#be123c', '#f43f5e', '#e0153f'];
     function heartHTML() {
-      return '<svg viewBox="0 0 32 29" aria-hidden="true"><path fill="' + pick(HEART_COLORS) + '" d="' + HEART_D + '"/>' +
+      // سایه‌ی نرم توی خود SVG پخته شده (به‌جای فیلتر drop-shadow که روی قلب‌های متحرک سنگینه)
+      return '<svg viewBox="0 0 32 29" aria-hidden="true"><path fill="#9f1239" opacity=".2" transform="translate(0 2.4)" d="' + HEART_D + '"/>' +
+             '<path fill="' + pick(HEART_COLORS) + '" d="' + HEART_D + '"/>' +
              '<ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".35" transform="rotate(-35 9 7.2)"/></svg>';
     }
 
     /* =====================================================
        قلب‌های شناور پس‌زمینه
        ===================================================== */
+    const heartCap = () => LITE ? 7 : (innerWidth < 600 ? 12 : 18);
+    let liveHearts = 0;
     function spawnHeart(initial = false) {
+      liveHearts++;
       const dur = rand(20, 34);                      // آروم و کشیده
       const el = document.createElement('i');
       el.className = 'heart';
@@ -750,8 +924,13 @@
       el.style.left = rand(-2, 98).toFixed(1) + 'vw';
       if (initial) el.style.animationDelay = (-rand(0, dur)).toFixed(1) + 's';
       el.innerHTML = heartHTML();
-      el.addEventListener('animationend', () => el.remove());
+      el.addEventListener('animationend', () => { el.remove(); liveHearts--; });
       heartsLayer.appendChild(el);
+    }
+    // وقتی وسط کار حالت سبک روشن شد، قلب‌های اضافه رو برمی‌داریم
+    function trimHearts() {
+      const list = heartsLayer.querySelectorAll('.heart');
+      for (let i = heartCap(); i < list.length; i++) { list[i].remove(); liveHearts--; }
     }
 
     /* =====================================================
@@ -816,7 +995,7 @@
         .onfinish = () => {
           const cx = x0 + dx, cy = y0 - rise;
           el.remove();
-          burst(cx, cy, 5, 55, heartsLayer);   // آروم می‌ترکه و چند قلب ریز پخش می‌شن
+          burst(cx, cy, LITE ? 3 : 5, 55, heartsLayer);   // آروم می‌ترکه و چند قلب ریز پخش می‌شن
           sparkle(cx, cy, 5, 2);
         };
     }
@@ -836,17 +1015,58 @@
       ['#ff9bbb', '#e0153f'],
       ['#ffe27a', '#ff9f1c']
     ];
-    const parts = [];
-    let W = 0, H = 0, running = false, last = 0;
 
-    function resizeFx() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = innerWidth; H = innerHeight;
-      fx.width = W * dpr; fx.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // ستاره و قلب فقط یک بار (با درخششون) توی یه کانواس کوچیک کشیده می‌شن و بعد هر فریم فقط کپی می‌شن.
+    // shadowBlur روی هر ذره توی هر فریم، سنگین‌ترین کار روی گوشی‌های ضعیف بود.
+    const STAR_R = 16, STAR_S = 112, HEART_S = 56;
+    const SPR = { stars: [], heart: null };
+    safe(() => {
+      SPR.stars = STAR_COLORS.map(([fill, glow]) => {
+        const c = document.createElement('canvas');
+        c.width = c.height = STAR_S;
+        const g = c.getContext('2d');
+        g.translate(STAR_S / 2, STAR_S / 2);
+        g.shadowColor = glow;
+        g.shadowBlur = STAR_R * 1.8;
+        g.fillStyle = fill;
+        g.beginPath();
+        const k = STAR_R * .3;
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4, rr = i % 2 ? k : STAR_R;
+          g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        g.closePath();
+        g.fill();
+        return c;
+      });
+      if (HEART_PATH) {
+        const c = document.createElement('canvas');
+        c.width = c.height = HEART_S;
+        const g = c.getContext('2d');
+        g.translate(HEART_S / 2 - 16, HEART_S / 2 - 14);
+        g.fillStyle = '#e11d48';
+        g.shadowColor = 'rgba(224,21,63,.5)';
+        g.shadowBlur = 8;
+        g.fill(HEART_PATH);
+        SPR.heart = c;
+      }
+    });
+
+    const parts = [];
+    let W = 0, H = 0, DPR = 1, running = false, last = 0;
+    let avgMs = 16.7, frames = 0;
+    const partCap = () => LITE ? 60 : 130;
+
+    function resizeFx(force) {
+      // روی موبایل با بالا/پایین رفتن نوار آدرس innerHeight عوض می‌شه؛ بوم رو هر بار از نو نمی‌سازیم
+      const dpr = LITE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      if (!force && W === innerWidth && Math.abs(H - innerHeight) < 120 && DPR === dpr) return;
+      W = innerWidth; H = innerHeight; DPR = dpr;
+      fx.width = Math.round(W * DPR); fx.height = Math.round(H * DPR);
     }
-    resizeFx();
-    addEventListener('resize', resizeFx);
+    resizeFx(true);
+    let resizeTimer = 0;
+    addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resizeFx, 150); });
 
     function kick() {
       if (running) return;
@@ -856,36 +1076,32 @@
     }
 
     function addParticle(p) {
-      if (parts.length > 220) parts.shift();
+      if (parts.length > partCap()) parts.shift();
       parts.push(p);
       kick();
     }
 
-    // ستاره‌ی چهارپر
-    function drawStar(r, rot, fill, glow, alpha) {
-      ctx.save();
-      ctx.rotate(rot);
+    // کپی یه اسپرایت با چرخش و اندازه و شفافیت (بدون save/restore)
+    function put(spr, x, y, rot, sc, alpha) {
+      const c = Math.cos(rot) * sc * DPR, s = Math.sin(rot) * sc * DPR;
+      ctx.setTransform(c, s, -s, c, x * DPR, y * DPR);
       ctx.globalAlpha = alpha;
-      ctx.shadowColor = glow;
-      ctx.shadowBlur = r * 1.8;
-      ctx.fillStyle = fill;
-      ctx.beginPath();
-      const k = r * .3;
-      for (let i = 0; i < 8; i++) {
-        const a = i * Math.PI / 4;
-        const rr = i % 2 ? k : r;
-        ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      ctx.drawImage(spr, -spr.width / 2, -spr.height / 2);
     }
 
     function tick(now) {
+      const ms = now - last;
       // dt هیچ‌وقت منفی نشه (گاهی زمان فریم کمی عقب‌تر از last میاد)
-      const dt = Math.max(0, Math.min((now - last) / 16.667, 3));
+      const dt = Math.max(0, Math.min(ms / 16.667, 3));
       last = now;
-      ctx.clearRect(0, 0, W, H);
+      // اگه فریم‌ها کنده، خودکار به حالت سبک می‌ریم
+      if (ms < 200) {
+        avgMs = avgMs * .92 + ms * .08;
+        if (++frames > 50 && avgMs > 27) goLite();
+      }
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, fx.width, fx.height);
 
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i];
@@ -893,35 +1109,28 @@
         if (p.life >= p.max) { parts.splice(i, 1); continue; }
         const k = p.life / p.max;              // 0 → 1
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
-
         if (p.type === 'ring') {
           const r = Math.max(0, p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - k, 3)));
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          if (!LITE) {                         // هاله‌ی سفید نرم دور حلقه (جای shadowBlur)
+            ctx.globalAlpha = (1 - k) * .35;
+            ctx.lineWidth = 4 * (1 - k) + 4;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+          }
           ctx.globalAlpha = (1 - k) * .9;
           ctx.lineWidth = 4 * (1 - k) + .8;
           ctx.strokeStyle = '#ff5c93';
-          ctx.shadowColor = '#ffffff';
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.stroke();
           ctx.globalAlpha = (1 - k) * .22;
           ctx.fillStyle = '#ff5c93';
-          ctx.shadowBlur = 0;
           ctx.fill();
         } else if (p.type === 'heart') {
           p.x += p.vx * dt; p.y += p.vy * dt;
           p.vx *= Math.pow(.95, dt); p.vy = p.vy * Math.pow(.95, dt) + .06 * dt;
-          const s = p.r * (k < .15 ? k / .15 : 1) / 32;
-          ctx.rotate(p.rot + p.vr * p.life);
-          ctx.scale(s, s);
-          ctx.translate(-16, -14);
-          ctx.globalAlpha = 1 - k * k;
-          ctx.fillStyle = '#e11d48';
-          ctx.shadowColor = 'rgba(224,21,63,.5)';
-          ctx.shadowBlur = 8;
-          if (HEART_PATH) ctx.fill(HEART_PATH);
+          if (SPR.heart) put(SPR.heart, p.x, p.y, p.rot + p.vr * p.life, p.r * (k < .15 ? k / .15 : 1) / 32, 1 - k * k);
         } else {                                  // star
           p.x += p.vx * dt; p.y += p.vy * dt;
           p.vx *= Math.pow(p.drag, dt);
@@ -931,37 +1140,38 @@
           const twinkle = .72 + .28 * Math.sin(p.life * .55 + p.ph);
           const alpha = fadeIn * (1 - k) * (1 - k * .3) * twinkle;
           const r = p.r * (1 - k * .55);
-          drawStar(r, p.rot + p.vr * p.life, p.fill, p.glow, alpha);
+          const spr = SPR.stars[p.ci];
+          if (spr) put(spr, p.x, p.y, p.rot + p.vr * p.life, r / STAR_R, alpha);
         }
-        ctx.restore();
       }
 
       if (parts.length) requestAnimationFrame(tick);
-      else { running = false; ctx.clearRect(0, 0, W, H); }
+      else { running = false; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, fx.width, fx.height); }
     }
+
+    const starIdx = () => (Math.random() * STAR_COLORS.length) | 0;
 
     // یه ستاره‌ی ریز برای رد موس/انگشت
     function trailStar(x, y) {
-      const [fill, glow] = pick(STAR_COLORS);
       addParticle({
-        type: 'star', x: x + rand(-6, 6), y: y + rand(-6, 6),
+        type: 'star', ci: starIdx(), x: x + rand(-6, 6), y: y + rand(-6, 6),
         vx: rand(-.35, .35), vy: rand(.1, .55), g: .012, drag: .97,
         r: rand(7, 14), rot: rand(0, 6.28), vr: rand(-.05, .05), ph: rand(0, 6.28),
-        life: 0, max: rand(50, 90), fill, glow
+        life: 0, max: rand(50, 90)
       });
     }
 
     // پخش چند ستاره به همه طرف
     function sparkle(x, y, n = 10, speed = 3) {
       if (reduceMotion) return;
+      if (LITE) n = Math.ceil(n * .6);
       for (let i = 0; i < n; i++) {
-        const [fill, glow] = pick(STAR_COLORS);
         const a = rand(0, Math.PI * 2), v = rand(speed * .4, speed);
         addParticle({
-          type: 'star', x, y,
+          type: 'star', ci: starIdx(), x, y,
           vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: .05, drag: .94,
           r: rand(7, 14), rot: rand(0, 6.28), vr: rand(-.1, .1), ph: rand(0, 6.28),
-          life: 0, max: rand(40, 70), fill, glow
+          life: 0, max: rand(40, 70)
         });
       }
     }
@@ -970,9 +1180,10 @@
     function clickFx(x, y) {
       if (reduceMotion) return;
       addParticle({ type: 'ring', x, y, r0: 6, r1: 46, life: 0, max: 34 });
-      addParticle({ type: 'ring', x, y, r0: 2, r1: 26, life: 0, max: 24 });
+      if (!LITE) addParticle({ type: 'ring', x, y, r0: 2, r1: 26, life: 0, max: 24 });
       sparkle(x, y, 9, 3.4);
-      for (let i = 0; i < 4; i++) {
+      const hearts = LITE ? 2 : 4;
+      for (let i = 0; i < hearts; i++) {
         const a = rand(0, Math.PI * 2), v = rand(1.6, 3.4);
         addParticle({
           type: 'heart', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.2,
@@ -989,9 +1200,10 @@
         if (lx === null) { lx = e.clientX; ly = e.clientY; }
         acc += Math.hypot(e.clientX - lx, e.clientY - ly);
         lx = e.clientX; ly = e.clientY;
+        const gap = LITE ? 26 : 18;           // فاصله‌ی ستاره‌های رد (حالت سبک: کمتر)
         let n = 0;
-        while (acc >= 14 && n < 3) { trailStar(e.clientX, e.clientY); acc -= 14; n++; }
-        if (acc > 60) acc = 0;
+        while (acc >= gap && n < 2) { trailStar(e.clientX, e.clientY); acc -= gap; n++; }
+        if (acc > gap * 4) acc = 0;
       }, { passive: true });
       addEventListener('pointerup',    () => { lx = ly = null; acc = 0; });
       addEventListener('pointercancel',() => { lx = ly = null; acc = 0; });
@@ -1003,16 +1215,28 @@
       }, { passive: true });
 
       // شروع قلب‌های پس‌زمینه
-      const maxHearts = innerWidth < 600 ? 16 : 24;
-      for (let i = 0; i < maxHearts - 2; i++) spawnHeart(true);
+      for (let i = 0; i < heartCap() - 2; i++) spawnHeart(true);
       setInterval(() => {
-        if (!document.hidden && heartsLayer.querySelectorAll('.heart').length < maxHearts) spawnHeart();
-      }, 1500);
+        if (!document.hidden && liveHearts < heartCap()) spawnHeart();
+      }, 1800);
 
       (function loopLaunch() {
         if (!document.hidden) safe(launchHeart);
-        setTimeout(loopLaunch, rand(5000, 9000));
+        setTimeout(loopLaunch, LITE ? rand(9000, 14000) : rand(5000, 9000));
       })();
+
+      // اگه همون ثانیه‌های اول فریم‌ریت پایین بود (مثلاً گوشی ضعیف یا حالت صرفه‌جویی باتری)، حالت سبک
+      if (!LITE) setTimeout(() => {
+        let n = 0, sum = 0, prev = 0, t0 = 0;
+        const probe = (t) => {
+          if (!t0) t0 = t;
+          if (prev && t - prev < 250) { n++; sum += t - prev; }
+          prev = t;
+          if (t - t0 < 3000) requestAnimationFrame(probe);
+          else if (n > 20 && sum / n > 27) goLite();
+        };
+        requestAnimationFrame(probe);
+      }, 1200);
     } } catch (err) { if (window.console) console.warn(err); }
 
     /* =====================================================
@@ -1030,6 +1254,7 @@
 
     // جواب‌های انتخاب‌شده (برای استفاده توی صفحه‌های بعدی)
     const choices = {};
+    let plan = null;      // روز و ساعتی که توی صفحه‌ی برنامه‌ریزی تأیید شد
 
     // تابع‌هایی که باکس‌های یه صفحه‌ی انتخاب رو به حالت اول برمی‌گردونن (برای دکمه‌ی بازگشت)
     const resetters = {};
@@ -1050,6 +1275,8 @@
         navBusy = false;
         // صفحه‌ی اسم: توی کامپیوتر مستقیم روی فیلد می‌ره؛ توی گوشی نه، تا کیبورد ناگهانی باز نشه
         if (next.id === 'page-name') safe(() => { if (matchMedia('(hover: hover)').matches) nameInput.focus({ preventScroll: true }); });
+        if (next.id === 'page-plan') safe(onEnterPlan);
+        if (next.id === 'page-final') safe(renderFinal);
         // یه انفجار قلب موقع ورود به هر صفحه
         setTimeout(() => safe(() => burst(innerWidth / 2, innerHeight / 2, 16, Math.min(260, innerWidth * .55))), 500);
       }, reduceMotion ? 0 : 450);
@@ -1155,33 +1382,38 @@
     // صفحه‌ی «قرار چندمتونه؟»
     bindChoice('date-options', (v) => {
       choices.date = v;
+      delete choices.pick;
       saveAnswer({ event: 'date', date: v });
     }, (v) => DATE_PAGES[v] || 'page-final');
 
     // صفحه‌ی غذا (قرار اول)
     bindChoice('options', (v) => {
       choices.food = v;
+      choices.pick = v;
       saveAnswer({ event: 'food', food: v, date: choices.date });
-    }, 'page-final');
+    }, 'page-plan');
 
     // صفحه‌ی قرار دوم: سینما، کافه‌کتاب، موزه یا گالری، پارک
     bindChoice('activity-options', (v) => {
       choices.activity = v;
+      choices.pick = v;
       saveAnswer({ event: 'activity', activity: v, date: choices.date });
-    }, 'page-final');
+    }, 'page-plan');
 
     // صفحه‌ی قرار سوم: بولینگ، شهربازی، پیک‌نیک، کارگاه مشترک
     // (از همون رویداد 'activity' استفاده می‌کنه؛ date: 'third' مشخص می‌کنه مال کدوم قراره)
     bindChoice('fun-options', (v) => {
       choices.activity = v;
+      choices.pick = v;
       saveAnswer({ event: 'activity', activity: v, date: choices.date });
-    }, 'page-final');
+    }, 'page-plan');
 
     // صفحه‌ی قرار چهارم: شام دو نفره، شب‌گردی، سفر یک‌روزه، سورپرایز من
     bindChoice('special-options', (v) => {
       choices.activity = v;
+      choices.pick = v;
       saveAnswer({ event: 'activity', activity: v, date: choices.date });
-    }, 'page-final');
+    }, 'page-plan');
 
     yesBtn.addEventListener('click', () => {
       saveAnswer({ event: 'yes' });
@@ -1213,7 +1445,12 @@
         d2_h1: 'این بار چی‌کار کنیم؟', o_cinema: 'سینما', o_bookcafe: 'کافه‌کتاب', o_museum: 'موزه یا گالری', o_park: 'پارک',
         d3_h1: 'شاد و بامزه باشیم؟', o_bowling: 'بولینگ', o_funfair: 'شهربازی', o_picnic: 'پیک‌نیک', o_workshop: 'کارگاه مشترک', h_workshop: '(سفال، نقاشی)',
         d4_h1: 'یه قرار خاص‌تر؟', o_dinner: 'شام دو نفره', o_nightout: 'شب‌گردی', h_nightout: '(یه جای خوش‌منظره)', o_daytrip: 'سفر یک‌روزه', o_surprise: 'سورپرایز من',
-        final_lead: 'پس قرارمون ثابت شد', final_sub: 'خیلی خوشحالم کردی 💖'
+        final_lead: 'پس قرارمون ثابت شد', final_sub: 'خیلی خوشحالم کردی 💖',
+        plan_h1: 'کی بریم؟', plan_day: 'کدوم روز؟', plan_time: 'چه ساعتی؟', plan_note_ph: 'پیام کوتاه شما (اختیاری) 💌', plan_go: 'ثبت قرار 💖',
+        today: 'امروز', tomorrow: 'فردا', any_day: 'هر روز', any_time: 'هر ساعت', any_hint: 'شما بفرمایید',
+        t_morning: 'صبح', t_noon: 'ظهر', t_evening: 'عصر', t_night: 'شب', at: 'ساعت',
+        any_day_full: 'هر روزی که شما بفرمایید', any_time_full: 'هر ساعتی که شما بفرمایید', note_sent: 'پیامتون رسید 💌',
+        sum_date: (d) => 'قرار ' + d
       },
       ar: {
         title: 'سؤال صغير 💖', lang_aria: 'اللغة', back: 'رجوع',
@@ -1225,7 +1462,12 @@
         d2_h1: 'ماذا نفعل هذه المرة؟', o_cinema: 'سينما', o_bookcafe: 'مقهى كتب', o_museum: 'متحف أو معرض', o_park: 'حديقة',
         d3_h1: 'نمرح قليلاً؟', o_bowling: 'بولينغ', o_funfair: 'مدينة ملاهي', o_picnic: 'نزهة', o_workshop: 'ورشة مشتركة', h_workshop: '(فخّار، رسم)',
         d4_h1: 'موعد أكثر تميّزاً؟', o_dinner: 'عشاء لشخصين', o_nightout: 'جولة ليلية', h_nightout: '(مكان بإطلالة جميلة)', o_daytrip: 'رحلة ليوم واحد', o_surprise: 'مفاجأتي',
-        final_lead: 'إذن اتفقنا على موعدنا', final_sub: 'أسعدتِني كثيراً 💖'
+        final_lead: 'إذن اتفقنا على موعدنا', final_sub: 'أسعدتِني كثيراً 💖',
+        plan_h1: 'متى نذهب؟', plan_day: 'أي يوم؟', plan_time: 'أي ساعة؟', plan_note_ph: 'رسالة قصيرة (اختياري) 💌', plan_go: 'تأكيد الموعد 💖',
+        today: 'اليوم', tomorrow: 'غداً', any_day: 'أي يوم', any_time: 'أي وقت', any_hint: 'كما تشائين',
+        t_morning: 'صباحاً', t_noon: 'ظهراً', t_evening: 'عصراً', t_night: 'مساءً', at: 'الساعة',
+        any_day_full: 'أي يوم تختارينه', any_time_full: 'في أي وقت تختارينه', note_sent: 'وصلتني رسالتك 💌',
+        sum_date: (d) => 'الموعد ' + d
       },
       en: {
         title: 'A little question 💖', lang_aria: 'Language', back: 'Back',
@@ -1237,7 +1479,12 @@
         d2_h1: 'What shall we do this time?', o_cinema: 'Cinema', o_bookcafe: 'Book café', o_museum: 'Museum or gallery', o_park: 'Park',
         d3_h1: 'Something fun?', o_bowling: 'Bowling', o_funfair: 'Fun fair', o_picnic: 'Picnic', o_workshop: 'Shared workshop', h_workshop: '(pottery, painting)',
         d4_h1: 'Something more special?', o_dinner: 'Dinner for two', o_nightout: 'Night out', h_nightout: '(somewhere with a view)', o_daytrip: 'Day trip', o_surprise: 'My surprise',
-        final_lead: "So it's a date!", final_sub: 'You made me so happy 💖'
+        final_lead: "So it's a date!", final_sub: 'You made me so happy 💖',
+        plan_h1: 'When shall we go?', plan_day: 'Which day?', plan_time: 'What time?', plan_note_ph: 'A short message (optional) 💌', plan_go: 'Confirm our date 💖',
+        today: 'Today', tomorrow: 'Tomorrow', any_day: 'Any day', any_time: 'Any time', any_hint: 'you decide',
+        t_morning: 'Morning', t_noon: 'Noon', t_evening: 'Evening', t_night: 'Night', at: 'at',
+        any_day_full: 'Any day you choose', any_time_full: 'Any time you choose', note_sent: 'Your message arrived 💌',
+        sum_date: (d) => d + ' date'
       }
     };
 
@@ -1278,6 +1525,7 @@
         if (i + 1 === NO_MAX) p.classList.add('final');
         msgs.appendChild(p);
       }
+      safe(() => { renderPlan(); renderFinal(); });
       try { localStorage.setItem('love-lang', lang); } catch (err) { /* ذخیره نشد؛ مشکلی نیست */ }
     }
 
@@ -1325,10 +1573,134 @@
     });
 
     /* =====================================================
+       صفحه‌ی برنامه‌ریزی: روز، ساعت و یه پیام کوتاه (اختیاری)
+       بعد از تأیید، روی صفحه‌ی آخر خلاصه‌ی کامل قرار نشون داده می‌شه.
+       ===================================================== */
+    const planSummary = document.getElementById('plan-summary');
+    const dayChips  = document.getElementById('day-chips');
+    const timeChips = document.getElementById('time-chips');
+    const planNote  = document.getElementById('plan-note');
+    const planGo    = document.getElementById('plan-go');
+    const finalBox  = document.getElementById('final-summary');
+
+    const planSel = { day: null, time: null };
+    const TIMES = ['10:00', '13:00', '17:00', '20:00'];
+    const TIME_KEYS = { '10:00': 't_morning', '13:00': 't_noon', '17:00': 't_evening', '20:00': 't_night' };
+    const LOCALES = { fa: 'fa-IR-u-ca-persian', ar: 'ar-u-ca-gregory-nu-arab', en: 'en-US' };
+    let planBusy = false;
+
+    const cleanNote = (v) => String(v || '').replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const isoOf = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    const dateFromIso = (iso) => { const p = iso.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); };
+
+    // رقم‌ها به فارسی یا عربی، بسته به زبان
+    function digits(s) {
+      const map = LANG === 'fa' ? '۰۱۲۳۴۵۶۷۸۹' : LANG === 'ar' ? '٠١٢٣٤٥٦٧٨٩' : null;
+      return map ? String(s).replace(/\d/g, (d) => map[d]) : String(s);
+    }
+    // تاریخ به‌صورت محلی: شمسی برای فارسی، میلادی برای بقیه
+    function fmtDate(d, opts) {
+      try { return new Intl.DateTimeFormat(LOCALES[LANG], opts).format(d); }
+      catch (err) { return d.toDateString(); }
+    }
+
+    // «قرار دوم · سینما 🎬»
+    function choiceSummary() {
+      const t = T[LANG];
+      if (!choices.date || !choices.pick) return '';
+      const em = document.querySelector('.opt[data-value="' + choices.pick + '"] .emo');
+      const hint = t['h_' + choices.pick];
+      return t.sum_date(t['o_' + choices.date]) + ' · ' + t['o_' + choices.pick] + (hint ? ' ' + hint : '') + (em ? ' ' + em.textContent : '');
+    }
+
+    function syncPlanBtn() { planGo.disabled = planBusy || !(planSel.day && planSel.time); }
+
+    function makeChip(group, value, top, bottom, extra) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (extra ? ' ' + extra : '');
+      b.dataset.value = value;
+      const a = document.createElement('span');
+      a.textContent = top;
+      b.appendChild(a);
+      if (bottom) { const s = document.createElement('small'); s.textContent = bottom; b.appendChild(s); }
+      if (planSel[group] === value) b.classList.add('selected');
+      b.addEventListener('click', () => {
+        planSel[group] = value;
+        (group === 'day' ? dayChips : timeChips).querySelectorAll('.chip').forEach((c) => c.classList.toggle('selected', c === b));
+        syncPlanBtn();
+      });
+      return b;
+    }
+
+    function renderPlan() {
+      const t = T[LANG];
+      dayChips.textContent = '';
+      timeChips.textContent = '';
+      const today = new Date();
+      today.setHours(12, 0, 0, 0);
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const top = i === 0 ? t.today : i === 1 ? t.tomorrow : fmtDate(d, { weekday: 'long' });
+        dayChips.appendChild(makeChip('day', isoOf(d), top, fmtDate(d, { day: 'numeric', month: LANG === 'en' ? 'short' : 'long' })));
+      }
+      dayChips.appendChild(makeChip('day', 'any', t.any_day, t.any_hint));
+      TIMES.forEach((tm) => timeChips.appendChild(makeChip('time', tm, t[TIME_KEYS[tm]], digits(tm))));
+      timeChips.appendChild(makeChip('time', 'any', t.any_time + ' · ' + t.any_hint, '', 'any'));
+      planNote.placeholder = t.plan_note_ph;
+      planNote.setAttribute('aria-label', t.plan_note_ph);
+      planSummary.textContent = choiceSummary();
+    }
+
+    function onEnterPlan() {
+      planBusy = false;
+      renderPlan();
+      syncPlanBtn();
+    }
+
+    function submitPlan() {
+      if (planGo.disabled || planBusy || !planSel.day || !planSel.time) return;
+      planBusy = true;
+      const note = cleanNote(planNote.value);
+      plan = { day: planSel.day, time: planSel.time, note };
+      saveAnswer({ event: 'plan', day: plan.day, time: plan.time, note, date: choices.date });
+      planGo.disabled = true;
+      planNote.blur();
+      const r = planGo.getBoundingClientRect();
+      safe(() => burst(r.left + r.width / 2, r.top + r.height / 2, 20, Math.min(220, innerWidth * .5)));
+      setTimeout(() => goTo('page-final'), reduceMotion ? 0 : 900);
+    }
+    planGo.addEventListener('click', submitPlan);
+    planNote.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submitPlan(); }
+    });
+
+    // خلاصه‌ی قرار توی صفحه‌ی آخر
+    function renderFinal() {
+      finalBox.textContent = '';
+      if (!plan) { finalBox.hidden = true; return; }
+      const t = T[LANG];
+      const day = plan.day === 'any' ? t.any_day_full : fmtDate(dateFromIso(plan.day), { weekday: 'long', day: 'numeric', month: 'long' });
+      const tm = plan.time === 'any' ? t.any_time_full : t.at + ' ' + digits(plan.time);
+      const l1 = document.createElement('span');
+      l1.textContent = choiceSummary();
+      const l2 = document.createElement('span');
+      l2.textContent = '🗓️ ' + day + ' · ' + tm;
+      finalBox.append(l1, l2);
+      if (plan.note) { const l3 = document.createElement('span'); l3.className = 'note'; l3.textContent = t.note_sent; finalBox.appendChild(l3); }
+      finalBox.hidden = false;
+    }
+
+    /* =====================================================
        دکمه‌ی بازگشت
        ===================================================== */
     document.querySelectorAll('.back').forEach((b) => {
-      b.addEventListener('click', () => goTo(b.dataset.back));
+      b.addEventListener('click', () => {
+        const target = b.dataset.back === '__choice' ? (DATE_PAGES[choices.date] || 'page-which') : b.dataset.back;
+        goTo(target);
+      });
     });
 
     // زبان اولیه: اول ?lang=en توی لینک، بعد انتخاب قبلی خود آدم، وگرنه فارسی
