@@ -451,6 +451,27 @@
     .go:not(:disabled):active { transform: scale(.96); }
     .go:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 
+    /* ---------- صفحه‌ی آیدی کسی که لینک رو فرستاده ---------- */
+    .sender-input { direction: ltr; }
+    .sender-msg {
+      font-size: clamp(.95rem, 3.8vw, 1.15rem);
+      font-weight: 600;
+      line-height: 1.8;
+      color: #be123c;
+      text-align: center;
+    }
+    .sender-msg[hidden] { display: none; }
+    .skip {
+      font-size: 1rem;
+      font-weight: 600;
+      padding: .3em .9em;
+      color: var(--rose-soft);
+      background: none;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .skip:disabled { opacity: .4; cursor: not-allowed; }
+
     /* ---------- دکمه‌ی بازگشت (گوشه‌ی بالای باکس) ---------- */
     .back {
       position: absolute;
@@ -622,6 +643,8 @@
       .name-form { width: min(100%, 400px); }
       .name-input { font-size: 1.6rem; }
       .go { font-size: 1.7rem; }
+      .skip { font-size: 1.2rem; }
+      .sender-msg { font-size: 1.25rem; }
       #page-plan h1 { font-size: 3rem; }
       .plan-summary { font-size: 1.5rem; }
       .plan-label { font-size: 1.25rem; }
@@ -724,6 +747,24 @@
       </div>
     </section>
 
+    <!-- ============ صفحه‌ی آیدی: بعد از اسم؛ آیدی تلگرام کسی که لینک رو فرستاده ============ -->
+    <section class="page" id="page-sender">
+      <div class="card">
+        <button class="back" type="button" data-back="page-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="back">بازگشت</span></button>
+        <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bgs)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
+
+        <h1><span data-i18n="sender_h1">یه خواهش کوچولو</span> <span class="sticker" aria-hidden="true">🙏</span></h1>
+        <p class="sub name-sub" data-i18n="sender_sub">اگه اجازه بدید، آیدی تلگرام کسی که این لینک رو براتون فرستاده رو بنویسید تا خبر خوشِ جوابتون رو خودش بشنوه 💌</p>
+
+        <div class="name-form" id="sender-form">
+          <input class="name-input sender-input" id="sender-input" type="text" dir="ltr" placeholder="@username" autocomplete="off" maxlength="60" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <p class="sender-msg" id="sender-msg" role="status" aria-live="polite" hidden></p>
+          <button class="go" id="sender-go" type="button" disabled data-i18n="name_go">ادامه</button>
+          <button class="skip" id="sender-skip" type="button" data-i18n="sender_skip">ترجیح می‌دم ننویسم</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ صفحه ۱: سوال ============ -->
     <section class="page active" id="page-ask">
       <div class="card" id="card">
@@ -743,6 +784,7 @@
     <!-- ============ صفحه ۲: قرار چندمتونه؟ ============ -->
     <section class="page" id="page-which">
       <div class="card">
+        <button class="back" type="button" data-back="page-sender"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="back">بازگشت</span></button>
         <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bgw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bgw)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
 
         <h1><span data-i18n="which_h1">قرار چندمتونه؟</span> <span class="sticker" aria-hidden="true">🥰</span></h1>
@@ -1275,6 +1317,8 @@
         navBusy = false;
         // صفحه‌ی اسم: توی کامپیوتر مستقیم روی فیلد می‌ره؛ توی گوشی نه، تا کیبورد ناگهانی باز نشه
         if (next.id === 'page-name') safe(() => { if (matchMedia('(hover: hover)').matches) nameInput.focus({ preventScroll: true }); });
+        if (next.id === 'page-sender') safe(resetSender);
+        if (next.id === 'page-name') safe(() => { nameSent = false; syncNameBtn(); });
         if (next.id === 'page-plan') safe(onEnterPlan);
         if (next.id === 'page-final') safe(renderFinal);
         // یه انفجار قلب موقع ورود به هر صفحه
@@ -1311,6 +1355,8 @@
       catch (err) { return ''; }
     })();
 
+    const answerBody = (data) => JSON.stringify(Object.assign({ who: WHO, noClicks: noCount, lang: LANG, sid: SID }, data));
+
     // ارسال بی‌صدا: اگه اینترنت یا Worker مشکل داشته باشه، صفحه هیچ‌چیزی نشون نمی‌ده و ادامه می‌ده
     function saveAnswer(data) {
       if (!SAVE_URL) return;
@@ -1318,9 +1364,27 @@
         fetch(SAVE_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify(Object.assign({ who: WHO, noClicks: noCount, lang: LANG, sid: SID }, data)),
+          body: answerBody(data),
           keepalive: true
         }).catch(() => {});
+      });
+    }
+
+    // ارسالی که جواب ورکر رو هم می‌خونه (فقط برای صفحه‌ی آیدی). اگه نشد، null برمی‌گردونه و صفحه ادامه می‌ده.
+    function saveAnswerWait(data) {
+      if (!SAVE_URL) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = (v) => { if (!done) { done = true; resolve(v); } };
+        setTimeout(() => finish(null), 7000);
+        try {
+          fetch(SAVE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: answerBody(data),
+            keepalive: true
+          }).then((r) => r.json()).then(finish).catch(() => finish(null));
+        } catch (err) { finish(null); }
       });
     }
 
@@ -1438,6 +1502,9 @@
       fa: {
         title: 'یه سوال کوچولو 💖', lang_aria: 'زبان', back: 'بازگشت',
         name_h1: 'فرشته خانم کیه؟', name_sub: 'خیلی خوشحال شدم! اسمتون رو بفرمایید 💌', name_ph: 'اسمتون...', name_go: 'ادامه',
+        sender_h1: 'یه خواهش کوچولو', sender_sub: 'اگه اجازه بدید، آیدی تلگرام کسی که این لینک رو براتون فرستاده رو بنویسید تا خبر خوشِ جوابتون رو خودش بشنوه 💌',
+        sender_skip: 'ترجیح می‌دم ننویسم', sender_bad: 'آیدی درست به‌نظر نمیاد؛ مثلاً @example 🙈',
+        sender_nf: 'این آیدی رو پیدا نکردم 🥺 یه بار دیگه نگاهش کنید، یا «ترجیح می‌دم ننویسم» رو بزنید.',
         ask_h1: 'قرار بذاریم؟؟؟', yes: 'بله', no: 'نه',
         msgs: ['خواهش می‌کنم خانم گل 🥺', 'بازم بهش فکر کن 💭', 'من بله می‌خوام 💖'],
         which_h1: 'قرار چندمتونه؟', o_first: 'اول', o_second: 'دوم', o_third: 'سوم', o_fourth: 'چهارم',
@@ -1455,6 +1522,9 @@
       ar: {
         title: 'سؤال صغير 💖', lang_aria: 'اللغة', back: 'رجوع',
         name_h1: 'من هي ملاكي؟', name_sub: 'سعدتُ كثيراً! تفضّلي بإخباري باسمك الكريم 💌', name_ph: 'اسمك الكريم...', name_go: 'متابعة',
+        sender_h1: 'رجاءٌ صغير', sender_sub: 'إن سمحتِ، اكتبي معرّف تيليجرام للشخص الذي أرسل لكِ هذا الرابط، ليسمع بنفسه خبر إجابتكِ السعيد 💌',
+        sender_skip: 'أفضّل ألّا أكتب', sender_bad: 'المعرّف لا يبدو صحيحاً، مثل @example 🙈',
+        sender_nf: 'لم أجد هذا المعرّف 🥺 تأكّدي منه مرة أخرى، أو اضغطي «أفضّل ألّا أكتب».',
         ask_h1: 'هل نحدّد موعداً؟؟؟', yes: 'نعم', no: 'لا',
         msgs: ['أرجوكِ يا وردتي 🥺', 'فكّري مرة أخرى 💭', 'أنا أريد «نعم» 💖'],
         which_h1: 'أيّ موعد هذا؟', o_first: 'الأول', o_second: 'الثاني', o_third: 'الثالث', o_fourth: 'الرابع',
@@ -1472,6 +1542,9 @@
       en: {
         title: 'A little question 💖', lang_aria: 'Language', back: 'Back',
         name_h1: "Who's my angel?", name_sub: "I'm so happy! May I know your name? 💌", name_ph: 'Your name, please...', name_go: 'Continue',
+        sender_h1: 'A small favor, please', sender_sub: 'If you don\'t mind, please write the Telegram ID of the person who sent you this link, so they can hear your happy news from you 💌',
+        sender_skip: "I'd rather not", sender_bad: "That doesn't look like a valid ID, e.g. @example 🙈",
+        sender_nf: "I couldn't find that ID 🥺 Please check it again, or tap “I'd rather not”.",
         ask_h1: 'Shall we go on a date???', yes: 'Yes', no: 'No',
         msgs: ['Pretty please, my flower 🥺', 'Think about it again 💭', 'I really want a yes 💖'],
         which_h1: 'Which date is this?', o_first: 'First', o_second: 'Second', o_third: 'Third', o_fourth: 'Fourth',
@@ -1511,6 +1584,8 @@
       });
       nameInput.placeholder = t.name_ph;
       nameInput.setAttribute('aria-label', t.name_h1);
+      senderInput.setAttribute('aria-label', t.sender_h1);
+      renderSenderMsg();
       document.querySelectorAll('.back').forEach((b) => b.setAttribute('aria-label', t.back));
 
       langBtn.setAttribute('aria-label', t.lang_aria);
@@ -1564,12 +1639,80 @@
       nameGo.disabled = true;
       const r = nameGo.getBoundingClientRect();
       safe(() => burst(r.left + r.width / 2, r.top + r.height / 2, 14, Math.min(200, innerWidth * .45)));
-      setTimeout(() => goTo('page-which'), reduceMotion ? 0 : 800);
+      setTimeout(() => goTo('page-sender'), reduceMotion ? 0 : 800);
     }
     nameGo.addEventListener('click', submitName);
     nameInput.addEventListener('keydown', (e) => {
       // Enter؛ ولی نه وقتی که کیبورد فارسی/عربی هنوز داره کلمه رو می‌سازه (IME)
       if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submitName(); }
+    });
+
+    /* =====================================================
+       صفحه‌ی آیدی: آیدی تلگرام کسی که لینک رو براش فرستاده؛ جواب‌ها توی پیوی خودش هم می‌رن.
+       (اون آدم باید یه بار بات رو Start کرده باشه؛ ورکر چک می‌کنه و جواب می‌ده پیدا شد یا نه.)
+       می‌شه ننویسه؛ اون وقت هیچ‌چیزی به کسی فرستاده نمی‌شه.
+       ===================================================== */
+    const senderInput = document.getElementById('sender-input');
+    const senderGo    = document.getElementById('sender-go');
+    const senderSkip  = document.getElementById('sender-skip');
+    const senderMsg   = document.getElementById('sender-msg');
+    const SENDER_RE = /^[A-Za-z0-9_]{5,32}$/;
+    // @name یا name یا لینک t.me/name ← name
+    const cleanSender = (v) => String(v || '').trim()
+      .replace(/^https?:\/\/(t|telegram)\.me\//i, '').replace(/^@+/, '').replace(/[\/?#].*$/, '');
+    let senderBusy = false, senderDone = false, senderMsgKey = null;
+
+    function renderSenderMsg() {
+      senderMsg.hidden = !senderMsgKey;
+      senderMsg.textContent = senderMsgKey ? T[LANG][senderMsgKey] : '';
+    }
+    function setSenderMsg(key) { senderMsgKey = key; renderSenderMsg(); }
+    const syncSenderBtn = () => { senderGo.disabled = senderBusy || senderDone || !cleanSender(senderInput.value); };
+    senderInput.addEventListener('input', () => { if (senderMsgKey) setSenderMsg(null); syncSenderBtn(); });
+
+    // وقتی با دکمه‌ی بازگشت برمی‌گرده این صفحه، دوباره می‌تونه آیدی بنویسه یا رد بشه
+    function resetSender() {
+      senderDone = false; senderBusy = false;
+      senderSkip.disabled = false;
+      setSenderMsg(null);
+      syncSenderBtn();
+    }
+
+    function finishSender(btn) {
+      senderDone = true;
+      senderGo.disabled = true; senderSkip.disabled = true;
+      senderInput.blur();
+      const r = (btn || senderGo).getBoundingClientRect();
+      safe(() => burst(r.left + r.width / 2, r.top + r.height / 2, 14, Math.min(200, innerWidth * .45)));
+      setTimeout(() => goTo('page-which'), reduceMotion ? 0 : 800);
+    }
+
+    function submitSender() {
+      if (senderBusy || senderDone) return;
+      const u = cleanSender(senderInput.value);
+      if (!u) return;
+      if (!SENDER_RE.test(u)) { setSenderMsg('sender_bad'); return; }
+      senderBusy = true; senderGo.disabled = true; senderSkip.disabled = true; setSenderMsg(null);
+      saveAnswerWait({ event: 'sender', sender: u }).then((res) => {
+        senderBusy = false;
+        // آیدی توی بات ثبت‌نام نکرده بود: بذاریم دوباره نگاه کنه یا رد بشه
+        if (res && res.ok && res.found === false) {
+          setSenderMsg('sender_nf');
+          senderSkip.disabled = false; syncSenderBtn();
+          return;
+        }
+        finishSender(senderGo);   // پیدا شد، یا اینترنت/ورکر جواب نداد؛ در هر دو حالت ادامه
+      });
+    }
+    function skipSender() {
+      if (senderBusy || senderDone) return;
+      saveAnswer({ event: 'sender', skip: true });
+      finishSender(senderSkip);
+    }
+    senderGo.addEventListener('click', submitSender);
+    senderSkip.addEventListener('click', skipSender);
+    senderInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submitSender(); }
     });
 
     /* =====================================================
