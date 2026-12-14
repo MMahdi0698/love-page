@@ -453,6 +453,101 @@
 
     /* ---------- صفحه‌ی آیدی کسی که لینک رو فرستاده ---------- */
     .sender-input { direction: ltr; }
+    .sender-field { position: relative; width: 100%; }
+    .sender-field .sender-input { padding-inline: 2.6em; }   /* جا برای چرخنده/تیک؛ متن وسط می‌مونه */
+    /* وضعیت بررسی آیدی: چرخنده ← تیک سبز (پیدا شد) یا ضربدر قرمز (پیدا نشد) */
+    .sender-status {
+      position: absolute;
+      top: 50%;
+      inset-inline-end: .85em;
+      width: 1.5rem;
+      height: 1.5rem;
+      margin-top: -.75rem;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: .95rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    /* در حال جستجو: رادار کوچیک (دو موج که پخش می‌شن) + نور متحرک روی فیلد + نقطه‌های پرنده */
+    .sender-status[data-state="checking"] { display: block; background: radial-gradient(circle, var(--red-2) 0 24%, transparent 27%); }
+    .sender-status[data-state="checking"]::before, .sender-status[data-state="checking"]::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--red-2); opacity: 0;
+      animation: senderRadar 1.5s ease-out infinite;
+    }
+    .sender-status[data-state="checking"]::after { animation-delay: .75s; }
+    @keyframes senderRadar { 0% { transform: scale(.2); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+    .sender-scan { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+    .sender-scan::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 105, 150, .30), rgba(255, 255, 255, .55), rgba(255, 105, 150, .30), transparent);
+      transform: translateX(-110%); animation: senderSweep 1.5s ease-in-out infinite;
+    }
+    .sender-field[data-s="checking"] .sender-scan { opacity: 1; }
+    .sender-field[data-s="checking"] .sender-input { animation: senderGlow 1.5s ease-in-out infinite; }
+    @keyframes senderSweep { to { transform: translateX(260%); } }
+    @keyframes senderGlow { 50% { box-shadow: 0 0 0 4px rgba(255, 90, 130, .28), 0 8px 20px rgba(214, 51, 108, .25); } }
+    .sender-msg.searching {
+      background: linear-gradient(90deg, #be123c 0%, #fb7185 45%, #be123c 90%); background-size: 220% 100%;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+      animation: senderShimmer 1.8s linear infinite;
+    }
+    @keyframes senderShimmer { to { background-position: -220% 0; } }
+    .dots { display: inline-flex; gap: 3px; margin-inline-start: 7px; vertical-align: middle; -webkit-text-fill-color: initial; }
+    .dots i { width: .38em; height: .38em; border-radius: 50%; background: var(--red-2); animation: dotBounce 1s ease-in-out infinite; }
+    .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes dotBounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-.35em); opacity: 1; } }
+    html.lite .sender-scan, html.lite .sender-field[data-s="checking"] .sender-input { animation: none; }
+    html.lite .sender-scan::before { animation: none; display: none; }
+    html.lite .sender-msg.searching { animation: none; background: none; -webkit-text-fill-color: initial; color: #be123c; }
+    @media (prefers-reduced-motion: reduce) {
+      .sender-scan::before, .sender-field[data-s="checking"] .sender-input, .sender-msg.searching { animation: none; }
+      .sender-msg.searching { background: none; -webkit-text-fill-color: initial; color: #be123c; }
+    }
+    .sender-status[data-state="ok"]  { display: flex; background: #16a34a; box-shadow: 0 3px 8px rgba(22, 163, 74, .4); animation: senderPop .35s cubic-bezier(.34, 1.56, .64, 1) both; }
+    .sender-status[data-state="bad"] { display: flex; background: #e11d48; box-shadow: 0 3px 8px rgba(225, 29, 72, .4); animation: senderPop .35s cubic-bezier(.34, 1.56, .64, 1) both; }
+    .sender-status[data-state="ok"]::before  { content: "\2713"; }
+    .sender-status[data-state="bad"]::before { content: "\2715"; }
+    @keyframes senderSpin { to { transform: rotate(360deg); } }
+    @keyframes senderPop  { from { transform: scale(.3); opacity: 0; } }
+
+    /* گزینه‌ی تیک‌خوردنی: «آیدی درسته، فقط بات رو فعال نکرده» */
+    .sender-opt {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      padding: .7em .9em;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .7);
+      border: 1px solid rgba(255, 255, 255, .92);
+      box-shadow: 0 4px 12px rgba(214, 51, 108, .12);
+      text-align: start;
+      cursor: pointer;
+      animation: optIn .35s ease both;
+    }
+    .sender-opt[hidden] { display: none; }
+    .sender-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .sender-box {
+      flex: none;
+      width: 1.45rem;
+      height: 1.45rem;
+      margin-top: .2em;
+      border-radius: 8px;
+      border: 2px solid var(--red-2);
+      background: #fff;
+      display: grid;
+      place-items: center;
+      transition: background .2s ease;
+    }
+    .sender-opt input:checked + .sender-box { background: linear-gradient(135deg, var(--red-1), var(--red-2)); }
+    .sender-opt input:checked + .sender-box::after { content: "\2713"; color: #fff; font-size: .95rem; font-weight: 900; line-height: 1; }
+    .sender-opt input:focus-visible + .sender-box { box-shadow: 0 0 0 3px var(--red-1); }
+    .sender-opt-text { font-size: clamp(.9rem, 3.6vw, 1.05rem); font-weight: 700; line-height: 1.7; color: var(--rose-text); }
     .sender-msg {
       font-size: clamp(.95rem, 3.8vw, 1.15rem);
       font-weight: 600;
@@ -461,6 +556,19 @@
       text-align: center;
     }
     .sender-msg[hidden] { display: none; }
+    .sender-share {
+      display: inline-block;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--rose-text);
+      background: rgba(255, 255, 255, .8);
+      border: 1px solid rgba(255, 255, 255, .95);
+      padding: .45em 1.1em;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(214, 51, 108, .15);
+    }
+    .sender-share[hidden] { display: none; }
     .skip {
       font-size: 1rem;
       font-weight: 600;
@@ -591,7 +699,120 @@
       transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background .25s ease, color .25s ease, box-shadow .25s ease;
     }
     .chip small { font-size: .74em; font-weight: 600; opacity: .8; }
-    .chip.any { grid-column: 1 / -1; min-height: 44px; flex-direction: row; gap: 6px; }
+    .chip.any, .chip.custom { grid-column: 1 / -1; min-height: 44px; flex-direction: row; gap: 6px; }
+
+    /* انتخاب تاریخ و ساعت دلخواه: خود انتخابگر تقویم و ساعت دستگاه (گوشی یا کامپیوتر) باز می‌شه */
+    .custom-panel {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .5);
+      border: 1px solid rgba(255, 255, 255, .85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
+      animation: optIn .35s ease both;
+    }
+    .custom-panel[hidden] { display: none; }
+    .custom-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .custom-title { font-size: .85rem; font-weight: 800; color: var(--rose-text); text-align: start; }
+    /* تاریخ همون‌طور که نوشته می‌شه (سال/ماه/روز) از چپ به راست؛ ترتیب هر زبان با order تنظیم می‌شه */
+    .custom-row { display: flex; align-items: center; gap: 8px; direction: ltr; }
+    .custom-row .sel { flex: 1 1 0; min-width: 0; }
+    .time-row .sel { flex: 1 1 0; }
+    .colon { font-size: 1.4rem; font-weight: 900; color: var(--rose-text); line-height: 1; }
+    .sel { position: relative; display: block; }
+    .sel::after {   /* فلش کوچیک انتخابگر */
+      content: "";
+      position: absolute;
+      top: 50%;
+      inset-inline-end: .7em;
+      width: .5em; height: .5em;
+      margin-top: -.38em;
+      border-right: 2.5px solid var(--red-2);
+      border-bottom: 2.5px solid var(--red-2);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .custom-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 3em;
+      font: inherit;
+      font-size: max(16px, 1rem);   /* حداقل ۱۶ پیکسل تا آیفون زوم نکنه */
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
+      text-align-last: center;
+      color: var(--rose-text);
+      padding: .5em 1.4em .5em .5em;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, .95);
+      background: rgba(255, 255, 255, .88);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      color-scheme: light;
+      accent-color: var(--red-2);
+      box-shadow: 0 4px 12px rgba(214, 51, 108, .12);
+      transition: box-shadow .25s ease;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+    select.custom-input { padding-inline: 1.15em; }
+    select.custom-input:invalid, select.custom-input.empty { color: rgba(159, 18, 57, .55); }
+    .custom-input:focus { box-shadow: 0 0 0 3px var(--red-1), 0 6px 16px rgba(214, 51, 108, .2); }
+    .custom-input option { color: #7f1d3a; background: #fff; }
+    .custom-info {
+      text-align: center;
+      font-size: clamp(.92rem, 3.8vw, 1.05rem);
+      font-weight: 800;
+      line-height: 1.7;
+      color: #be123c;
+    }
+    .custom-info:empty { display: none; }
+    /* تقویم: عنوان ماه و سال جدا (با زدنشون ماه‌ها یا سال‌ها باز می‌شن)، فلش ماه قبل/بعد و شبکه‌ی روزها */
+    .cal { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 20px; background: rgba(255, 255, 255, .72); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 4px 12px rgba(214, 51, 108, .12); }
+    .cal-head { display: flex; align-items: center; gap: 6px; }
+    .cal-titles { flex: 1; display: flex; justify-content: center; gap: 6px; min-width: 0; }
+    .cal-t, .cal-nav, .cal-cell, .cal-day {
+      font: inherit; font-weight: 800; color: var(--rose-text); border: 0; cursor: pointer;
+      -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+    }
+    .cal-t {
+      display: inline-flex; align-items: center; gap: 5px; padding: .45em .8em; border-radius: 14px;
+      background: rgba(255, 228, 238, .75); font-size: clamp(.95rem, 4vw, 1.1rem); transition: background .2s ease, transform .2s ease;
+    }
+    .cal-t::after { content: ""; width: .42em; height: .42em; border-right: 2.5px solid var(--red-2); border-bottom: 2.5px solid var(--red-2); transform: rotate(45deg) translateY(-2px); transition: transform .25s ease; }
+    .cal-y { display: inline-flex; align-items: center; padding: .45em .5em; font-weight: 800; color: var(--rose-text); font-size: clamp(.95rem, 4vw, 1.1rem); }
+    .cal-t.open { background: linear-gradient(135deg, var(--red-1), var(--red-2)); color: #fff; }
+    .cal-t.open::after { border-color: #fff; transform: rotate(225deg) translateY(-1px); }
+    .cal-nav {
+      flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: rgba(255, 228, 238, .75);
+      font-size: 1.5rem; line-height: 1; display: grid; place-items: center; transition: background .2s ease, transform .2s ease;
+    }
+    .cal-nav:disabled { opacity: .3; cursor: default; }
+    .cal-nav:not(:disabled):active, .cal-t:active, .cal-cell:not(:disabled):active, .cal-day:not(:disabled):active { transform: scale(.92); }
+    .cal-body { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; direction: inherit; }
+    .cal-body.pick { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cal-wd { text-align: center; font-size: .78rem; font-weight: 800; color: #be123c; opacity: .75; padding: .25em 0; }
+    .cal-day {
+      aspect-ratio: 1; min-height: 0; border-radius: 50%; background: transparent; font-size: clamp(.9rem, 3.8vw, 1.05rem);
+      display: grid; place-items: center; transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+    .cal-day:not(:disabled):hover { background: rgba(255, 228, 238, .95); }
+    .cal-day:disabled { opacity: .28; cursor: default; }
+    .cal-day.today { box-shadow: inset 0 0 0 2px var(--red-1); }
+    .cal-day.sel, .cal-cell.sel { background: linear-gradient(135deg, var(--red-1), var(--red-2)); color: #fff; box-shadow: 0 4px 10px rgba(225, 29, 72, .35); }
+    .cal-cell {
+      min-height: 2.8rem; padding: .3em; border-radius: 16px; background: rgba(255, 228, 238, .6); font-size: clamp(.9rem, 3.8vw, 1.05rem);
+      transition: background .2s ease, transform .2s ease;
+    }
+    .cal-cell:not(:disabled):hover { background: rgba(255, 228, 238, 1); }
+    .cal-cell:disabled { opacity: .3; cursor: default; }
+    .cal-day:focus-visible, .cal-cell:focus-visible, .cal-t:focus-visible, .cal-nav:focus-visible { outline: 3px solid var(--red-1); outline-offset: 1px; }
     .chip:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .9); }
     .chip:active { transform: scale(.96); }
     .chip.selected {
@@ -645,12 +866,21 @@
       .go { font-size: 1.7rem; }
       .skip { font-size: 1.2rem; }
       .sender-msg { font-size: 1.25rem; }
+      .sender-opt-text { font-size: 1.2rem; }
+      .sender-status { width: 1.8rem; height: 1.8rem; margin-top: -.9rem; font-size: 1.1rem; }
       #page-plan h1 { font-size: 3rem; }
       .plan-summary { font-size: 1.5rem; }
       .plan-label { font-size: 1.25rem; }
       .chips { grid-template-columns: repeat(4, 1fr); gap: 12px; }
       .chip { font-size: 1.2rem; min-height: 66px; border-radius: 24px; }
-      .chip.any { min-height: 52px; }
+      .chip.any, .chip.custom { min-height: 52px; }
+      .custom-panel { padding: 16px; gap: 14px; border-radius: 28px; }
+      .custom-title { font-size: 1.1rem; }
+      .custom-input { font-size: 1.3rem; border-radius: 20px; }
+      .cal { padding: 14px; border-radius: 26px; gap: 10px; }
+      .cal-t, .cal-y { font-size: 1.25rem; } .cal-day, .cal-cell { font-size: 1.2rem; } .cal-wd { font-size: .95rem; }
+      .cal-nav { width: 3rem; height: 3rem; }
+      .custom-info { font-size: 1.2rem; }
       .plan-note { font-size: 1.3rem; }
       #plan-go { font-size: 1.7rem; }
       .final-summary { font-size: 1.7rem; }
@@ -757,8 +987,18 @@
         <p class="sub name-sub" data-i18n="sender_sub">اگه اجازه بدید، آیدی تلگرام کسی که این لینک رو براتون فرستاده رو بنویسید تا خبر خوشِ جوابتون رو خودش بشنوه 💌</p>
 
         <div class="name-form" id="sender-form">
-          <input class="name-input sender-input" id="sender-input" type="text" dir="ltr" placeholder="@username" autocomplete="off" maxlength="60" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <div class="sender-field">
+            <input class="name-input sender-input" id="sender-input" type="text" dir="ltr" placeholder="@username" autocomplete="off" maxlength="60" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false">
+            <span class="sender-scan" aria-hidden="true"></span>
+            <span class="sender-status" id="sender-status" data-state="idle" aria-hidden="true"></span>
+          </div>
           <p class="sender-msg" id="sender-msg" role="status" aria-live="polite" hidden></p>
+          <label class="sender-opt" id="sender-opt" hidden>
+            <input type="checkbox" id="sender-opt-cb">
+            <span class="sender-box" aria-hidden="true"></span>
+            <span class="sender-opt-text" id="sender-opt-text"></span>
+          </label>
+          <a class="sender-share" id="sender-share" target="_blank" rel="noopener" hidden></a>
           <button class="go" id="sender-go" type="button" disabled data-i18n="name_go">ادامه</button>
           <button class="skip" id="sender-skip" type="button" data-i18n="sender_skip">ترجیح می‌دم ننویسم</button>
         </div>
@@ -882,6 +1122,31 @@
         <div class="plan-block">
           <p class="plan-label" data-i18n="plan_time">چه ساعتی؟</p>
           <div class="chips" id="time-chips"></div>
+          <div class="custom-panel" id="custom-panel" hidden>
+            <div class="custom-group" role="group" aria-labelledby="cg-date">
+              <span class="custom-title" id="cg-date" data-i18n="custom_date">تاریخ</span>
+              <div class="cal" id="cal">
+                <div class="cal-head">
+                  <button class="cal-nav" id="cal-prev" type="button"></button>
+                  <div class="cal-titles">
+                    <button class="cal-t" id="cal-tm" type="button"></button>
+                    <span class="cal-y" id="cal-ty"></span>
+                  </div>
+                  <button class="cal-nav" id="cal-next" type="button"></button>
+                </div>
+                <div class="cal-body" id="cal-body"></div>
+              </div>
+            </div>
+            <div class="custom-group" role="group" aria-labelledby="cg-time">
+              <span class="custom-title" id="cg-time" data-i18n="custom_time">ساعت</span>
+              <div class="custom-row time-row" id="time-row">
+                <span class="sel" id="w-h"><select class="custom-input" id="sel-h"></select></span>
+                <b class="colon" aria-hidden="true">:</b>
+                <span class="sel" id="w-i"><select class="custom-input" id="sel-i"></select></span>
+              </div>
+            </div>
+            <p class="custom-info" id="custom-info" role="status" aria-live="polite"></p>
+          </div>
         </div>
 
         <input class="name-input plan-note" id="plan-note" type="text" autocomplete="off" maxlength="80" enterkeyhint="done" spellcheck="false">
@@ -1503,8 +1768,11 @@
         title: 'یه سوال کوچولو 💖', lang_aria: 'زبان', back: 'بازگشت',
         name_h1: 'فرشته خانم کیه؟', name_sub: 'خیلی خوشحال شدم! اسمتون رو بفرمایید 💌', name_ph: 'اسمتون...', name_go: 'ادامه',
         sender_h1: 'یه خواهش کوچولو', sender_sub: 'اگه اجازه بدید، آیدی تلگرام کسی که این لینک رو براتون فرستاده رو بنویسید تا خبر خوشِ جوابتون رو خودش بشنوه 💌',
-        sender_skip: 'ترجیح می‌دم ننویسم', sender_bad: 'آیدی درست به‌نظر نمیاد؛ مثلاً @example 🙈',
-        sender_nf: 'این آیدی رو پیدا نکردم 🥺 یه بار دیگه نگاهش کنید، یا «ترجیح می‌دم ننویسم» رو بزنید.',
+        sender_skip: 'ترجیح می‌دم ننویسم', sender_bad: 'به نظر آیدی درست نیست 🥺 آیدی تلگرام حداقل ۵ حرف انگلیسی، عدد یا _ داره؛ مثلاً \u200e@example\u200e',
+        sender_err: 'الان نمی‌تونم آیدی رو بررسی کنم (اتصال یا سرور جواب نداد)؛ می‌تونید ادامه بدید 🌸', sender_checking: 'دارم دنبال این آیدی می‌گردم', sender_ok: 'آیدی تأیید شد 💌',
+        sender_nf: 'به نظر آیدی درست نیست (یا هنوز بات رو فعال نکرده) 🥺 اگه اشتباه نوشتید، اصلاحش کنید.',
+        sender_opt: 'آیدی درسته؛ ایشون فقط هنوز بات رو فعال نکرده. لینک بات رو براشون می‌فرستم و جوابم تا فعال شدنش نگه داشته بشه 💌',
+        sender_share: '🤖 فرستادن لینک بات برای ایشون', sender_share_text: 'سلام! من جوابم رو توی صفحه‌ی قرار دادم 💌 این بات رو Start کن تا جزئیات قرار برات بیاد',
         ask_h1: 'قرار بذاریم؟؟؟', yes: 'بله', no: 'نه',
         msgs: ['خواهش می‌کنم خانم گل 🥺', 'بازم بهش فکر کن 💭', 'من بله می‌خوام 💖'],
         which_h1: 'قرار چندمتونه؟', o_first: 'اول', o_second: 'دوم', o_third: 'سوم', o_fourth: 'چهارم',
@@ -1517,14 +1785,18 @@
         today: 'امروز', tomorrow: 'فردا', any_day: 'هر روز', any_time: 'هر ساعت', any_hint: 'شما بفرمایید',
         t_morning: 'صبح', t_noon: 'ظهر', t_evening: 'عصر', t_night: 'شب', at: 'ساعت',
         any_day_full: 'هر روزی که شما بفرمایید', any_time_full: 'هر ساعتی که شما بفرمایید', note_sent: 'پیامتون رسید 💌',
+        cal_prev: 'ماه قبل', cal_next: 'ماه بعد', ph_hour: 'ساعت', ph_min: 'دقیقه', custom_chip: '🗓️ تاریخ و ساعت دلخواه', custom_date: 'تاریخ', custom_time: 'ساعت', custom_past: 'این زمان گذشته؛ یه زمان بعدی انتخاب کنید 🙈',
         sum_date: (d) => 'قرار ' + d
       },
       ar: {
         title: 'سؤال صغير 💖', lang_aria: 'اللغة', back: 'رجوع',
         name_h1: 'من هي ملاكي؟', name_sub: 'سعدتُ كثيراً! تفضّلي بإخباري باسمك الكريم 💌', name_ph: 'اسمك الكريم...', name_go: 'متابعة',
         sender_h1: 'رجاءٌ صغير', sender_sub: 'إن سمحتِ، اكتبي معرّف تيليجرام للشخص الذي أرسل لكِ هذا الرابط، ليسمع بنفسه خبر إجابتكِ السعيد 💌',
-        sender_skip: 'أفضّل ألّا أكتب', sender_bad: 'المعرّف لا يبدو صحيحاً، مثل @example 🙈',
-        sender_nf: 'لم أجد هذا المعرّف 🥺 تأكّدي منه مرة أخرى، أو اضغطي «أفضّل ألّا أكتب».',
+        sender_skip: 'أفضّل ألّا أكتب', sender_bad: 'يبدو أن المعرّف غير صحيح 🥺 معرّف تيليجرام من ٥ أحرف إنجليزية أو أرقام أو _ على الأقل، مثل \u200e@example\u200e',
+        sender_err: 'تعذّر التحقق من المعرّف الآن (الاتصال أو الخادم)؛ يمكنكِ المتابعة 🌸', sender_checking: 'أبحث عن هذا المعرّف', sender_ok: 'تم التحقق من المعرّف 💌',
+        sender_nf: 'يبدو أن المعرّف غير صحيح (أو لم يُفعّل البوت بعد) 🥺 صحّحيه إن أخطأتِ في الكتابة.',
+        sender_opt: 'المعرّف صحيح، لكنه لم يُفعّل البوت بعد. سأرسل له رابط البوت وتُحفظ إجابتي حتى يفعّله 💌',
+        sender_share: '🤖 أرسلي له رابط البوت', sender_share_text: 'مرحباً! أجبتُ في صفحة الموعد 💌 فعّل هذا البوت (Start) لتصلك تفاصيل الموعد',
         ask_h1: 'هل نحدّد موعداً؟؟؟', yes: 'نعم', no: 'لا',
         msgs: ['أرجوكِ يا وردتي 🥺', 'فكّري مرة أخرى 💭', 'أنا أريد «نعم» 💖'],
         which_h1: 'أيّ موعد هذا؟', o_first: 'الأول', o_second: 'الثاني', o_third: 'الثالث', o_fourth: 'الرابع',
@@ -1537,14 +1809,18 @@
         today: 'اليوم', tomorrow: 'غداً', any_day: 'أي يوم', any_time: 'أي وقت', any_hint: 'كما تشائين',
         t_morning: 'صباحاً', t_noon: 'ظهراً', t_evening: 'عصراً', t_night: 'مساءً', at: 'الساعة',
         any_day_full: 'أي يوم تختارينه', any_time_full: 'في أي وقت تختارينه', note_sent: 'وصلتني رسالتك 💌',
+        cal_prev: 'الشهر السابق', cal_next: 'الشهر التالي', ph_hour: 'الساعة', ph_min: 'الدقيقة', custom_chip: '🗓️ تاريخ ووقت آخر', custom_date: 'التاريخ', custom_time: 'الوقت', custom_past: 'هذا الوقت قد مضى، اختاري وقتاً لاحقاً 🙈',
         sum_date: (d) => 'الموعد ' + d
       },
       en: {
         title: 'A little question 💖', lang_aria: 'Language', back: 'Back',
         name_h1: "Who's my angel?", name_sub: "I'm so happy! May I know your name? 💌", name_ph: 'Your name, please...', name_go: 'Continue',
         sender_h1: 'A small favor, please', sender_sub: 'If you don\'t mind, please write the Telegram ID of the person who sent you this link, so they can hear your happy news from you 💌',
-        sender_skip: "I'd rather not", sender_bad: "That doesn't look like a valid ID, e.g. @example 🙈",
-        sender_nf: "I couldn't find that ID 🥺 Please check it again, or tap “I'd rather not”.",
+        sender_skip: "I'd rather not", sender_bad: "That ID doesn't look right 🥺 Telegram IDs have at least 5 letters, digits or _ , e.g. @example",
+        sender_err: "Couldn't verify the ID right now (connection or server); you can still continue 🌸", sender_checking: 'Looking for this ID', sender_ok: 'ID verified 💌',
+        sender_nf: "That ID doesn't look right (or hasn't activated the bot yet) 🥺 Please fix it if it's a typo.",
+        sender_opt: "The ID is correct — they just haven't activated the bot yet. I'll send them the bot link and keep my answer until they do 💌",
+        sender_share: '🤖 Send them the bot link', sender_share_text: 'Hi! I answered on the date page 💌 Press Start on this bot to get the details of our date',
         ask_h1: 'Shall we go on a date???', yes: 'Yes', no: 'No',
         msgs: ['Pretty please, my flower 🥺', 'Think about it again 💭', 'I really want a yes 💖'],
         which_h1: 'Which date is this?', o_first: 'First', o_second: 'Second', o_third: 'Third', o_fourth: 'Fourth',
@@ -1557,6 +1833,7 @@
         today: 'Today', tomorrow: 'Tomorrow', any_day: 'Any day', any_time: 'Any time', any_hint: 'you decide',
         t_morning: 'Morning', t_noon: 'Noon', t_evening: 'Evening', t_night: 'Night', at: 'at',
         any_day_full: 'Any day you choose', any_time_full: 'Any time you choose', note_sent: 'Your message arrived 💌',
+        cal_prev: 'Previous month', cal_next: 'Next month', ph_hour: 'Hour', ph_min: 'Min', custom_chip: '🗓️ Pick my own date & time', custom_date: 'Date', custom_time: 'Time', custom_past: 'That time has already passed, please pick a later one 🙈',
         sum_date: (d) => d + ' date'
       }
     };
@@ -1585,7 +1862,7 @@
       nameInput.placeholder = t.name_ph;
       nameInput.setAttribute('aria-label', t.name_h1);
       senderInput.setAttribute('aria-label', t.sender_h1);
-      renderSenderMsg();
+      renderSender();
       document.querySelectorAll('.back').forEach((b) => b.setAttribute('aria-label', t.back));
 
       langBtn.setAttribute('aria-label', t.lang_aria);
@@ -1656,26 +1933,105 @@
     const senderGo    = document.getElementById('sender-go');
     const senderSkip  = document.getElementById('sender-skip');
     const senderMsg   = document.getElementById('sender-msg');
+    const senderStatus = document.getElementById('sender-status');
+    const senderField = document.querySelector('.sender-field');
+    const senderOpt   = document.getElementById('sender-opt');
+    const senderOptCb = document.getElementById('sender-opt-cb');
+    const senderOptText = document.getElementById('sender-opt-text');
+    const senderShare = document.getElementById('sender-share');
     const SENDER_RE = /^[A-Za-z0-9_]{5,32}$/;
     // @name یا name یا لینک t.me/name ← name
     const cleanSender = (v) => String(v || '').trim()
       .replace(/^https?:\/\/(t|telegram)\.me\//i, '').replace(/^@+/, '').replace(/[\/?#].*$/, '');
-    let senderBusy = false, senderDone = false, senderMsgKey = null;
+    const BOT_URL = 'https://t.me/Ghased_Eshgh_bot';
 
-    function renderSenderMsg() {
-      senderMsg.hidden = !senderMsgKey;
-      senderMsg.textContent = senderMsgKey ? T[LANG][senderMsgKey] : '';
+    // وضعیت‌ها: idle (چیزی نیست) ← checking (انیمیشن جستجو، از اولین حرف) ← ok (تیک سبز) | nf (پیدا نشد) | bad (شکل آیدی غلطه) | error (ورکر جواب نداد)
+    // «ادامه» فقط توی ok، توی nf وقتی گزینه‌ی «آیدی درسته، فقط بات رو فعال نکرده» تیک خورده، یا توی error فعاله.
+    let senderState = 'idle', senderMsgKey = null;
+    let senderBusy = false, senderDone = false;
+    let checkTimer = 0, checkToken = 0;
+    const MIN_SPIN = 1100;  // چرخنده حداقل این‌قدر میلی‌ثانیه دیده بشه
+
+    function syncSenderBtn() {
+      const canGo = senderState === 'ok' || senderState === 'error' || (senderState === 'nf' && senderOptCb.checked);
+      senderGo.disabled = senderBusy || senderDone || !canGo;
     }
-    function setSenderMsg(key) { senderMsgKey = key; renderSenderMsg(); }
-    const syncSenderBtn = () => { senderGo.disabled = senderBusy || senderDone || !cleanSender(senderInput.value); };
-    senderInput.addEventListener('input', () => { if (senderMsgKey) setSenderMsg(null); syncSenderBtn(); });
 
-    // وقتی با دکمه‌ی بازگشت برمی‌گرده این صفحه، دوباره می‌تونه آیدی بنویسه یا رد بشه
+    function renderSender() {
+      const t = T[LANG];
+      senderStatus.dataset.state = senderState === 'checking' ? 'checking' : senderState === 'ok' ? 'ok' : (senderState === 'nf' || senderState === 'bad') ? 'bad' : 'idle';
+      senderField.dataset.s = senderState === 'checking' ? 'checking' : '';
+      senderMsg.hidden = !senderMsgKey;
+      senderMsg.textContent = senderMsgKey ? t[senderMsgKey] : '';
+      senderMsg.classList.toggle('searching', senderState === 'checking');
+      if (senderState === 'checking') {
+        const d = document.createElement('span'); d.className = 'dots'; d.setAttribute('aria-hidden', 'true');
+        d.innerHTML = '<i></i><i></i><i></i>'; senderMsg.appendChild(d);
+      }
+      const showOpt = senderState === 'nf';
+      senderOpt.hidden = !showOpt;
+      senderOptText.textContent = t.sender_opt;
+      // با تیک زدن گزینه، لینک «بات رو براش بفرست» (صفحه‌ی اشتراک‌گذاری خود تلگرام) نشون داده می‌شه
+      const showShare = showOpt && senderOptCb.checked;
+      senderShare.hidden = !showShare;
+      if (showShare) {
+        senderShare.textContent = t.sender_share;
+        senderShare.href = 'https://t.me/share/url?url=' + encodeURIComponent(BOT_URL) + '&text=' + encodeURIComponent(t.sender_share_text);
+      }
+      syncSenderBtn();
+    }
+    function setSenderState(state, key) {
+      senderState = state;
+      senderMsgKey = key || null;
+      if (state !== 'nf') senderOptCb.checked = false;
+      renderSender();
+    }
+    senderOptCb.addEventListener('change', renderSender);
+
+    // بررسی آیدی: وقتی شکلش درست شد، چرخنده میاد و ورکر چک می‌کنه بات رو فعال کرده یا نه
+    function startCheck() {
+      clearTimeout(checkTimer);
+      const token = ++checkToken;
+      const u = cleanSender(senderInput.value);
+      if (!u) { setSenderState('idle', null); return; }
+      setSenderState('checking', 'sender_checking');   // از همون اولین حرف: انیمیشن جستجو شروع می‌شه
+      if (!SENDER_RE.test(u)) {                         // هنوز شکل آیدی کامل نیست: یه مکث، بعد «درست نیست»
+        checkTimer = setTimeout(() => { if (token === checkToken) setSenderState('bad', 'sender_bad'); }, 1100);
+        return;
+      }
+      if (!SAVE_URL) { setSenderState('error', 'sender_err'); return; }
+      const t0 = Date.now();
+      let settled = false;
+      const apply = (res) => {
+        if (settled) return;
+        settled = true;
+        // چرخنده حداقل یه لحظه دیده بشه، بعد نتیجه
+        setTimeout(() => {
+          if (token !== checkToken || senderBusy || senderDone) return;   // تا جواب بیاد چیز دیگه‌ای نوشته؛ نادیده
+          if (res && res.ok && res.found === true) setSenderState('ok', 'sender_ok');
+          else if (res && res.ok && res.found === false) setSenderState('nf', 'sender_nf');
+          else setSenderState('error', 'sender_err');   // نشد بررسی کنیم (اینترنت/ورکر)؛ گیر نمی‌ندازیمش
+        }, Math.max(0, MIN_SPIN - (Date.now() - t0)));
+      };
+      checkTimer = setTimeout(() => {
+        safe(() => {
+          fetch(SAVE_URL + '?check=' + encodeURIComponent(u)).then((r) => r.json()).then(apply).catch(() => apply(null));
+        });
+      }, 500);
+      setTimeout(() => apply(null), 8000);
+    }
+    senderInput.addEventListener('input', startCheck);
+    // آیدی ناقص یا نامعتبر: وقتی از فیلد بیرون رفت، یه راهنمایی کوتاه
+    senderInput.addEventListener('blur', () => {
+      const u = cleanSender(senderInput.value);
+      if (u && !SENDER_RE.test(u) && senderState === 'checking') { clearTimeout(checkTimer); checkToken++; setSenderState('bad', 'sender_bad'); }
+    });
+
+    // وقتی با دکمه‌ی بازگشت برمی‌گرده این صفحه، آیدی رو دوباره بررسی می‌کنیم و می‌تونه رد هم بشه
     function resetSender() {
       senderDone = false; senderBusy = false;
       senderSkip.disabled = false;
-      setSenderMsg(null);
-      syncSenderBtn();
+      startCheck();
     }
 
     function finishSender(btn) {
@@ -1688,20 +2044,20 @@
     }
 
     function submitSender() {
-      if (senderBusy || senderDone) return;
+      if (senderBusy || senderDone || senderGo.disabled) return;
       const u = cleanSender(senderInput.value);
-      if (!u) return;
-      if (!SENDER_RE.test(u)) { setSenderMsg('sender_bad'); return; }
-      senderBusy = true; senderGo.disabled = true; senderSkip.disabled = true; setSenderMsg(null);
-      saveAnswerWait({ event: 'sender', sender: u }).then((res) => {
+      if (!SENDER_RE.test(u)) return;
+      const waiting = senderState === 'nf' && senderOptCb.checked;   // «جوابم رو نگه دار تا بات رو فعال کنه»
+      senderBusy = true; senderSkip.disabled = true; syncSenderBtn();
+      saveAnswerWait(Object.assign({ event: 'sender', sender: u }, waiting ? { wait: true } : {})).then((res) => {
         senderBusy = false;
-        // آیدی توی بات ثبت‌نام نکرده بود: بذاریم دوباره نگاه کنه یا رد بشه
-        if (res && res.ok && res.found === false) {
-          setSenderMsg('sender_nf');
-          senderSkip.disabled = false; syncSenderBtn();
+        // وسط کار معلوم شد این آیدی هنوز ثبت نیست: برمی‌گردیم به حالت «پیدا نشد»
+        if (!waiting && res && res.ok && res.found === false) {
+          setSenderState('nf', 'sender_nf');
+          senderSkip.disabled = false;
           return;
         }
-        finishSender(senderGo);   // پیدا شد، یا اینترنت/ورکر جواب نداد؛ در هر دو حالت ادامه
+        finishSender(senderGo);
       });
     }
     function skipSender() {
@@ -1726,7 +2082,14 @@
     const planGo    = document.getElementById('plan-go');
     const finalBox  = document.getElementById('final-summary');
 
-    const planSel = { day: null, time: null };
+    const planSel = { day: null, time: null, custom: false };
+    const customPanel = document.getElementById('custom-panel');
+    const selH = document.getElementById('sel-h'), selI = document.getElementById('sel-i');
+    const calBody = document.getElementById('cal-body'), calTm = document.getElementById('cal-tm'), calTy = document.getElementById('cal-ty');
+    const calPrev = document.getElementById('cal-prev'), calNext = document.getElementById('cal-next');
+    const customInfo  = document.getElementById('custom-info');
+    const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+    const CUSTOM_DAYS = 365;      // تاریخ دلخواه از «امروزِ ساعت دستگاه» تا یه سال بعد؛ با گذشت زمان خودش جلو می‌ره
     const TIMES = ['10:00', '13:00', '17:00', '20:00'];
     const TIME_KEYS = { '10:00': 't_morning', '13:00': 't_noon', '17:00': 't_evening', '20:00': 't_night' };
     const LOCALES = { fa: 'fa-IR-u-ca-persian', ar: 'ar-u-ca-gregory-nu-arab', en: 'en-US' };
@@ -1741,6 +2104,12 @@
     function digits(s) {
       const map = LANG === 'fa' ? '۰۱۲۳۴۵۶۷۸۹' : LANG === 'ar' ? '٠١٢٣٤٥٦٧٨٩' : null;
       return map ? String(s).replace(/\d/g, (d) => map[d]) : String(s);
+    }
+    // ساعت: انگلیسی ۱۲ساعته (5:00 PM)، فارسی و عربی ۲۴ساعته با رقم محلی
+    function fmtTime(tm) {
+      if (LANG !== 'en') return digits(tm);
+      const h = +tm.slice(0, 2), m = tm.slice(3, 5);
+      return (h % 12 || 12) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM');
     }
     // تاریخ به‌صورت محلی: شمسی برای فارسی، میلادی برای بقیه
     function fmtDate(d, opts) {
@@ -1770,11 +2139,184 @@
       if (bottom) { const s = document.createElement('small'); s.textContent = bottom; b.appendChild(s); }
       if (planSel[group] === value) b.classList.add('selected');
       b.addEventListener('click', () => {
+        // از حالت «دلخواه» که بیرون بیاد، روز و ساعتِ اون حالت پاک می‌شن و فقط انتخاب جدید می‌مونه
+        if (planSel.custom) { planSel.custom = false; planSel.day = null; planSel.time = null; customPanel.hidden = true; }
         planSel[group] = value;
-        (group === 'day' ? dayChips : timeChips).querySelectorAll('.chip').forEach((c) => c.classList.toggle('selected', c === b));
+        [dayChips, timeChips].forEach((box) => box.querySelectorAll('.chip').forEach((c) => {
+          const g = box === dayChips ? 'day' : 'time';
+          c.classList.toggle('selected', !c.classList.contains('custom') && c.dataset.value === planSel[g]);
+        }));
         syncPlanBtn();
       });
       return b;
+    }
+
+    // تاریخ و ساعتِ دلخواه: تقویم بسته به زبان (شمسی برای فارسی، میلادی برای بقیه)، همه‌چیز از ساعت خود دستگاه
+    // به‌جای تبدیل دستی، روزهای امروز تا یک سال بعد رو با تقویم خود دستگاه می‌شماریم؛ پس هیچ‌وقت تاریخ اشتباه یا گذشته نمی‌ده.
+    const PERSIAN_OK = (() => {
+      try { return new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric' }).resolvedOptions().calendar === 'persian'; }
+      catch (err) { return false; }
+    })();
+    let CAL = [];                         // [{iso, y, m, d, date}]
+    let calPersian = false;
+    let cy = '', cm = '', cd = '', ch = '', ci = '00';   // انتخاب‌های فعلی ('' = هنوز چیزی انتخاب نشده)
+    let calFmt = null;
+    function partsOf(d) {
+      if (!calFmt) return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
+      const o = {}; calFmt.formatToParts(d).forEach((q) => { o[q.type] = q.value; });
+      return { y: +o.year, m: +o.month, d: +o.day };
+    }
+    function buildCal(today) {
+      calPersian = LANG === 'fa' && PERSIAN_OK;
+      calFmt = calPersian ? new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric' }) : null;
+      CAL = [];
+      for (let i = 0; i <= CUSTOM_DAYS; i++) {
+        const d = new Date(today); d.setDate(today.getDate() + i);
+        const p = partsOf(d);
+        CAL.push({ iso: isoOf(d), y: p.y, m: p.m, d: p.d, date: d });
+      }
+    }
+    const calFind = (y, m, d) => CAL.find((c) => String(c.y) === String(y) && String(c.m) === String(m) && String(c.d) === String(d)) || null;
+    function setOptions(sel, ph, items, cur) {
+      sel.textContent = '';
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = ph; sel.appendChild(o0);
+      items.forEach((it) => { const o = document.createElement('option'); o.value = it.v; o.textContent = it.t; sel.appendChild(o); });
+      sel.value = items.some((it) => String(it.v) === String(cur)) ? String(cur) : '';
+      sel.classList.toggle('empty', sel.value === '');
+      return sel.value;
+    }
+    function fillTime() {
+      const t = T[LANG];
+      const hs = []; for (let h = 0; h < 24; h++) hs.push({ v: h, t: LANG === 'en' ? (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM') : digits(pad2(h)) });
+      ch = setOptions(selH, t.ph_hour, hs, ch);
+      const ms = []; for (let m = 0; m < 60; m += 5) ms.push({ v: pad2(m), t: digits(pad2(m)) });
+      ci = setOptions(selI, t.ph_min, ms, ci);
+      if (ci === '') { ci = '00'; selI.value = '00'; selI.classList.remove('empty'); }
+    }
+
+    /* ---------- تقویم ---------- */
+    const FA_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    let calView = 'days', vy = 0, vm = 0;       // days | months
+    const monthName = (m) => calPersian ? FA_MONTHS[m - 1]
+      : new Intl.DateTimeFormat(LANG === 'fa' ? 'fa-IR-u-ca-gregory' : LOCALES[LANG], { month: 'long' }).format(new Date(2026, m - 1, 1, 12));
+    const weekStart = () => LANG === 'en' ? 0 : 6;           // انگلیسی از یکشنبه، فارسی و عربی از شنبه
+    const monthKeys = () => { const k = []; CAL.forEach((c) => { const id = c.y * 100 + c.m; if (k[k.length - 1] !== id) k.push(id); }); return k; };
+    const monthsOfYear = (y) => [...new Set(CAL.filter((c) => c.y === y).map((c) => c.m))];
+    // همه‌ی روزهای یک ماه (حتی روزهای گذشته‌اش) تا شبکه کامل بشه
+    function monthDays(y, m) {
+      const e = CAL.find((c) => c.y === y && c.m === m); if (!e) return [];
+      const start = new Date(e.date); start.setDate(start.getDate() - (e.d - 1));
+      const out = [];
+      for (let k = 0; k < 32; k++) {
+        const dt = new Date(start); dt.setDate(start.getDate() + k);
+        const p = partsOf(dt); if (p.y !== y || p.m !== m) break;
+        out.push({ d: p.d, date: dt, iso: isoOf(dt) });
+      }
+      return out;
+    }
+    function calBtn(cls, text, onClick, extra) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = cls; b.textContent = text;
+      if (extra) Object.keys(extra).forEach((k) => { if (k === 'disabled') b.disabled = extra[k]; else b.setAttribute(k, extra[k]); });
+      b.addEventListener('click', onClick);
+      return b;
+    }
+    function renderCal() {
+      const t = T[LANG];
+      const keys = monthKeys(), cur = vy * 100 + vm, idx = keys.indexOf(cur);
+      const years = [...new Set(CAL.map((c) => c.y))];
+      calBody.textContent = ''; calBody.className = 'cal-body';
+      calTm.textContent = monthName(vm); calTy.textContent = digits(vy);
+      calTm.classList.toggle('open', calView === 'months');
+      calTm.setAttribute('aria-expanded', calView === 'months');
+      const prevG = LANG === 'en' ? '‹' : '›', nextG = LANG === 'en' ? '›' : '‹';
+      calPrev.textContent = prevG; calNext.textContent = nextG;
+      calPrev.setAttribute('aria-label', t.cal_prev); calNext.setAttribute('aria-label', t.cal_next);
+      if (calView === 'days') {
+        calPrev.disabled = idx <= 0; calNext.disabled = idx < 0 || idx >= keys.length - 1;
+        const days = monthDays(vy, vm);
+        const ws = weekStart();
+        for (let i = 0; i < 7; i++) {
+          const ref = new Date(2026, 11, 6 + (ws + i) % 7, 12);
+          const w = document.createElement('span'); w.className = 'cal-wd';
+          w.textContent = LANG === 'en' ? fmtDate(ref, { weekday: 'short' }).slice(0, 2) : fmtDate(ref, { weekday: 'narrow' });
+          calBody.appendChild(w);
+        }
+        const lead = days.length ? (days[0].date.getDay() - ws + 7) % 7 : 0;
+        for (let i = 0; i < lead; i++) calBody.appendChild(document.createElement('span'));
+        const avail = new Set(CAL.map((c) => c.iso)), selIso = (calFind(cy, cm, cd) || {}).iso, todayIso = CAL[0].iso;
+        days.forEach((x) => {
+          const on = avail.has(x.iso);
+          const b = calBtn('cal-day' + (x.iso === selIso ? ' sel' : '') + (x.iso === todayIso ? ' today' : ''), digits(x.d), () => {
+            cy = String(vy); cm = String(vm); cd = String(x.d);
+            renderCal(); syncCustom();
+          }, { disabled: !on, 'aria-label': fmtDate(x.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 'aria-pressed': x.iso === selIso });
+          calBody.appendChild(b);
+        });
+      } else if (calView === 'months') {
+        calBody.classList.add('pick');
+        const ok = monthsOfYear(vy), yi = years.indexOf(vy);
+        calPrev.disabled = yi <= 0; calNext.disabled = yi < 0 || yi >= years.length - 1;
+        for (let m = 1; m <= 12; m++) {
+          calBody.appendChild(calBtn('cal-cell' + (m === vm ? ' sel' : ''), monthName(m), () => { vm = m; calView = 'days'; renderCal(); }, { disabled: ok.indexOf(m) < 0 }));
+        }
+      }
+    }
+    calPrev.addEventListener('click', () => stepCal(-1));
+    calNext.addEventListener('click', () => stepCal(1));
+    function stepCal(dir) {
+      if (calView === 'days') {
+        const keys = monthKeys(), i = keys.indexOf(vy * 100 + vm) + dir;
+        if (i >= 0 && i < keys.length) { vy = Math.floor(keys[i] / 100); vm = keys[i] % 100; }
+      } else if (calView === 'months') {
+        const years = [...new Set(CAL.map((c) => c.y))], i = years.indexOf(vy) + dir;
+        if (i >= 0 && i < years.length) { vy = years[i]; const ms = monthsOfYear(vy); if (ms.indexOf(vm) < 0) vm = dir > 0 ? ms[0] : ms[ms.length - 1]; }
+      }
+      renderCal();
+    }
+    calTm.addEventListener('click', () => { calView = calView === 'months' ? 'days' : 'months'; renderCal(); });
+    function initCal() {
+      const e = calFind(cy, cm, cd) || CAL[0];
+      vy = e.y; vm = e.m; calView = 'days';
+      renderCal();
+    }
+
+    function syncCustom() {
+      const t = T[LANG];
+      const now = new Date();
+      ch = selH.value; ci = selI.value;
+      [selH, selI].forEach((x) => x.classList.toggle('empty', x.value === ''));
+      const e = calFind(cy, cm, cd);
+      const tm = ch !== '' && ci !== '' ? pad2(ch) + ':' + ci : '';
+      const okDay = !!e, okTime = TIME_RE.test(tm);
+      let msg = '', warn = false;
+      planSel.day = okDay ? e.iso : null;
+      planSel.time = okTime ? tm : null;
+      if (okDay && okTime) {
+        if (new Date(e.date.getFullYear(), e.date.getMonth(), e.date.getDate(), +tm.slice(0, 2), +tm.slice(3, 5)) < now) {
+          msg = t.custom_past; warn = true;
+          planSel.day = null; planSel.time = null;
+        } else {
+          msg = '🗓️ ' + fmtDate(e.date, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + t.at + ' ' + fmtTime(tm);
+        }
+      }
+      customInfo.textContent = msg;
+      customInfo.dataset.warn = warn ? '1' : '';
+      syncPlanBtn();
+    }
+    [selH, selI].forEach((x) => x.addEventListener('change', syncCustom));
+
+    function toggleCustom(chip) {
+      if (planSel.custom) {                  // دوباره زد: برگرده به انتخاب‌های آماده
+        planSel.custom = false; planSel.day = null; planSel.time = null;
+        customPanel.hidden = true; chip.classList.remove('selected');
+        syncPlanBtn();
+        return;
+      }
+      planSel.custom = true;
+      [dayChips, timeChips].forEach((box) => box.querySelectorAll('.chip').forEach((c) => c.classList.toggle('selected', c === chip)));
+      customPanel.hidden = false;
+      syncCustom();
     }
 
     function renderPlan() {
@@ -1783,15 +2325,31 @@
       timeChips.textContent = '';
       const today = new Date();
       today.setHours(12, 0, 0, 0);
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 8; i++) {
         const d = new Date(today);
         d.setDate(today.getDate() + i);
         const top = i === 0 ? t.today : i === 1 ? t.tomorrow : fmtDate(d, { weekday: 'long' });
         dayChips.appendChild(makeChip('day', isoOf(d), top, fmtDate(d, { day: 'numeric', month: LANG === 'en' ? 'short' : 'long' })));
       }
-      dayChips.appendChild(makeChip('day', 'any', t.any_day, t.any_hint));
-      TIMES.forEach((tm) => timeChips.appendChild(makeChip('time', tm, t[TIME_KEYS[tm]], digits(tm))));
-      timeChips.appendChild(makeChip('time', 'any', t.any_time + ' · ' + t.any_hint, '', 'any'));
+      TIMES.forEach((tm) => timeChips.appendChild(makeChip('time', tm, t[TIME_KEYS[tm]], fmtTime(tm))));
+      // انتخاب تاریخ و ساعت دلخواه: انتخاب تاریخ و ساعت دلخواه (باز می‌شه، انتخابگر خود دستگاه)
+      const cc = document.createElement('button');
+      cc.type = 'button';
+      cc.className = 'chip custom' + (planSel.custom ? ' selected' : '');
+      cc.setAttribute('aria-expanded', planSel.custom ? 'true' : 'false');
+      cc.textContent = t.custom_chip;
+      cc.addEventListener('click', () => { toggleCustom(cc); cc.setAttribute('aria-expanded', planSel.custom ? 'true' : 'false'); });
+      timeChips.appendChild(cc);
+      customPanel.hidden = !planSel.custom;
+      timeChips.appendChild(customPanel);
+      // بازه‌ی تقویم: از امروزِ ساعت دستگاه تا یه سال بعد
+      // اگه کاربر قبلاً تاریخی انتخاب کرده بود (مثلاً با عوض‌کردن زبان)، همون روز توی تقویم جدید انتخاب می‌مونه
+      const prev = CAL.length && cy && cm && cd ? calFind(cy, cm, cd) : null;
+      buildCal(today);
+      if (prev) { const e = CAL.find((c) => c.iso === prev.iso); cy = e ? String(e.y) : ''; cm = e ? String(e.m) : ''; cd = e ? String(e.d) : ''; }
+      else { cy = cm = cd = ''; }
+      initCal(); fillTime();
+      if (planSel.custom) syncCustom();
       planNote.placeholder = t.plan_note_ph;
       planNote.setAttribute('aria-label', t.plan_note_ph);
       planSummary.textContent = choiceSummary();
@@ -1826,7 +2384,7 @@
       if (!plan) { finalBox.hidden = true; return; }
       const t = T[LANG];
       const day = plan.day === 'any' ? t.any_day_full : fmtDate(dateFromIso(plan.day), { weekday: 'long', day: 'numeric', month: 'long' });
-      const tm = plan.time === 'any' ? t.any_time_full : t.at + ' ' + digits(plan.time);
+      const tm = plan.time === 'any' ? t.any_time_full : t.at + ' ' + fmtTime(plan.time);
       const l1 = document.createElement('span');
       l1.textContent = choiceSummary();
       const l2 = document.createElement('span');
