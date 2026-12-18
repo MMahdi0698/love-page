@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffb4d0">
+  <!-- امنیت: فقط به منابعی که صفحه لازم داره اجازه می‌ده (فونت گوگل، Worker، نقشه‌ی OSM و جستجوی Nominatim) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src https://*.workers.dev https://nominatim.openstreetmap.org; base-uri 'none'; form-action 'none'">
   <title>یه سوال کوچولو 💖</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -580,6 +582,76 @@
     }
     .skip:disabled { opacity: .4; cursor: not-allowed; }
 
+    /* ---------- صفحه‌ی «کجا؟» ---------- */
+    .place-detect {
+      align-self: center; font-size: clamp(.9rem, 3.8vw, 1rem); font-weight: 800; color: var(--rose-text);
+      padding: .5em 1.1em; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .9);
+      background: rgba(255, 255, 255, .7); box-shadow: 0 4px 12px rgba(214, 51, 108, .12); cursor: pointer;
+      transition: transform .25s ease, background .25s ease;
+    }
+    .place-detect:hover { background: rgba(255, 255, 255, .95); }
+    .place-detect:active { transform: scale(.96); }
+    .place-detect:disabled { opacity: .6; cursor: wait; }
+    .place-hint { min-height: 0; margin-top: 2px; font-size: clamp(.82rem, 3.4vw, .95rem); font-weight: 700; line-height: 1.7; color: var(--rose-soft); text-align: center; }
+    .place-hint:empty { display: none; }
+    .place-hint[hidden], .plan-block[hidden] { display: none; }
+    .place-chips { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+    .place-chips .chip { min-height: 48px; padding: .4em .6em; }
+    #city-chips { grid-template-columns: repeat(2, 1fr); }
+    #place-other { margin-top: 2px; }
+    #place-custom { margin-top: 8px; }
+
+    /* ---------- نقشه‌ی انتخاب جا ---------- */
+    .place-pin { width: 100%; padding: .7em .8em; border-radius: 20px; background: rgba(255, 255, 255, .72); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 4px 12px rgba(214, 51, 108, .12); animation: optIn .35s ease both; }
+    .place-pin[hidden] { display: none; }
+    .place-pin-t { font-size: clamp(.9rem, 3.7vw, 1.02rem); font-weight: 800; color: var(--rose-text); line-height: 1.6; margin-bottom: 6px; word-break: break-word; }
+    .place-pin-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .mini {
+      font: inherit; font-size: clamp(.8rem, 3.3vw, .92rem); font-weight: 800; color: var(--rose-text); text-decoration: none; cursor: pointer;
+      padding: .4em .85em; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .95); background: rgba(255, 228, 238, .85);
+      -webkit-appearance: none; appearance: none; transition: transform .2s ease, background .2s ease;
+    }
+    .mini:hover { background: #fff; } .mini:active { transform: scale(.95); }
+    .map-sheet {
+      position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 8px;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, #ffe9f0, #ffd3e2); animation: optIn .3s ease both;
+    }
+    .map-sheet[hidden] { display: none; }
+    .map-top { position: relative; display: flex; align-items: center; justify-content: center; min-height: 2.6rem; }
+    .map-title { font-size: clamp(1.1rem, 4.6vw, 1.35rem); font-weight: 900; color: var(--rose-text); }
+    .map-x {
+      position: absolute; inset-inline-start: 0; top: 50%; margin-top: -1.3rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; cursor: pointer;
+      font: inherit; font-size: 1.1rem; font-weight: 900; color: var(--rose-text); background: rgba(255, 255, 255, .85); box-shadow: 0 3px 10px rgba(214, 51, 108, .18);
+    }
+    .map-search { display: flex; gap: 8px; align-items: stretch; }
+    .map-q { flex: 1; min-width: 0; padding: .6em 1em; font-size: max(16px, 1rem); }
+    .map-find { flex: none; width: 3rem; border: 0; border-radius: 999px; cursor: pointer; font-size: 1.15rem; color: #fff; background: linear-gradient(135deg, var(--red-1), var(--red-2)); box-shadow: 0 4px 12px rgba(225, 29, 72, .3); }
+    .map-results { list-style: none; margin: 0; padding: 4px; max-height: 32vh; overflow: auto; border-radius: 18px; background: rgba(255, 255, 255, .95); box-shadow: 0 8px 22px rgba(214, 51, 108, .22); }
+    .map-results[hidden] { display: none; }
+    .map-results li { padding: .6em .8em; border-radius: 12px; font-size: .95rem; font-weight: 700; line-height: 1.5; color: var(--rose-text); cursor: pointer; }
+    .map-results li:hover, .map-results li:focus-visible { background: rgba(255, 228, 238, .9); outline: none; }
+    .map-results li.note { cursor: default; opacity: .75; }
+    .map-view { position: relative; flex: 1; min-height: 200px; overflow: hidden; border-radius: 24px; background: #e8dfe3; border: 2px solid rgba(255, 255, 255, .95); box-shadow: 0 8px 22px rgba(214, 51, 108, .22); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+    .map-view:active { cursor: grabbing; }
+    .map-tiles { position: absolute; inset: 0; }
+    .map-tile { position: absolute; left: 0; top: 0; width: 256px; height: 256px; max-width: none; opacity: 0; transition: opacity .25s ease; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+    .map-tile.on { opacity: 1; }
+    .map-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); font-size: 2.4rem; line-height: 1; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35)); pointer-events: none; }
+    .map-zoom { position: absolute; inset-inline-end: 10px; bottom: 28px; display: flex; flex-direction: column; gap: 6px; }
+    .map-zoom button { width: 2.6rem; height: 2.6rem; border: 0; border-radius: 12px; font: inherit; font-size: 1.4rem; font-weight: 900; color: var(--rose-text); cursor: pointer; background: rgba(255, 255, 255, .94); box-shadow: 0 3px 10px rgba(0, 0, 0, .2); }
+    .map-attr { position: absolute; left: 0; bottom: 0; padding: 2px 8px; font-size: 11px; color: #333; background: rgba(255, 255, 255, .8); text-decoration: none; border-top-right-radius: 8px; direction: ltr; }
+    .map-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .map-hint { font-size: clamp(.82rem, 3.4vw, .95rem); font-weight: 700; color: var(--rose-soft); text-align: center; }
+    .map-fail { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: .6em .8em; border-radius: 18px; background: rgba(255, 255, 255, .85); }
+    .map-fail[hidden] { display: none; }
+    .map-fail p { font-size: clamp(.82rem, 3.4vw, .95rem); font-weight: 700; line-height: 1.6; color: var(--rose-text); text-align: center; }
+    .map-link { padding: .5em .9em; font-size: max(16px, 1rem); }
+    .map-link-msg { min-height: 0; color: #be123c !important; }
+    .map-link-msg:empty { display: none; }
+    html.lite .map-tile { transition: none; }
+    @media (min-width: 700px) { .map-sheet { max-width: 900px; margin: 0 auto; padding-top: 18px; padding-bottom: 18px; } .map-q { font-size: 1.15rem; } }
+
     /* ---------- دکمه‌ی بازگشت (گوشه‌ی بالای باکس) ---------- */
     .back {
       position: absolute;
@@ -872,6 +944,9 @@
       .plan-summary { font-size: 1.5rem; }
       .plan-label { font-size: 1.25rem; }
       .chips { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      #city-chips { grid-template-columns: repeat(4, 1fr); }
+      .place-chips { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+      .place-detect { font-size: 1.1rem; } .place-hint { font-size: 1.05rem; }
       .chip { font-size: 1.2rem; min-height: 66px; border-radius: 24px; }
       .chip.any, .chip.custom { min-height: 52px; }
       .custom-panel { padding: 16px; gap: 14px; border-radius: 28px; }
@@ -1106,6 +1181,51 @@
       </div>
     </section>
 
+    <!-- ============ صفحه‌ی «کجا؟»: بعد از انتخاب قرار (به‌جز «تو ماشین» و «سورپرایز من») ============ -->
+    <section class="page" id="page-place">
+      <div class="card">
+        <button class="back" type="button" data-back="__choice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="back">بازگشت</span></button>
+        <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg10" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg10)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
+
+        <h1><span data-i18n="place_h1">کجا بریم؟</span> <span class="sticker" aria-hidden="true">📍</span></h1>
+
+        <div class="plan-block">
+          <p class="plan-label" data-i18n="place_city">شهر</p>
+          <div class="chips" id="city-chips"></div>
+          <button class="place-detect" id="city-detect" type="button" data-i18n="place_detect">📍 شهرم رو تشخیص بده</button>
+          <p class="place-hint" id="city-hint" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="plan-block" id="place-nat" hidden>
+          <p class="plan-label" data-i18n="place_nat">همه‌جا شعبه داره</p>
+          <div class="chips place-chips" id="place-nat-chips"></div>
+        </div>
+        <div class="plan-block" id="place-loc" hidden>
+          <p class="plan-label" id="place-loc-label"></p>
+          <div class="chips place-chips" id="place-loc-chips"></div>
+        </div>
+        <p class="place-hint" id="place-empty" hidden data-i18n="place_empty"></p>
+
+        <div class="plan-block" id="place-other-box" hidden>
+          <button class="chip custom" id="place-map" type="button" data-i18n="map_btn">🗺️ از روی نقشه انتخاب کن</button>
+          <div class="place-pin" id="place-pin" hidden>
+            <p class="place-pin-t" id="place-pin-t"></p>
+            <div class="place-pin-actions">
+              <a class="mini" id="pin-g" target="_blank" rel="noopener"></a>
+              <a class="mini" id="pin-w" target="_blank" rel="noopener"></a>
+              <button class="mini" id="pin-copy" type="button"></button>
+              <button class="mini" id="pin-change" type="button"></button>
+            </div>
+          </div>
+          <button class="chip custom" id="place-other" type="button" data-i18n="place_other">✏️ جای دیگه‌ای مدنظرمه</button>
+          <input class="name-input plan-note" id="place-custom" type="text" autocomplete="off" maxlength="60" enterkeyhint="done" spellcheck="false" hidden>
+        </div>
+
+        <button class="go" id="place-go" type="button" disabled data-i18n="place_go">ادامه</button>
+        <button class="skip" id="place-skip" type="button" data-i18n="place_skip">بعداً با هم انتخاب می‌کنیم</button>
+      </div>
+    </section>
+
     <!-- ============ صفحه‌ی برنامه‌ریزی: بعد از انتخاب برنامه‌ی هر قرار ============ -->
     <section class="page" id="page-plan">
       <div class="card">
@@ -1165,6 +1285,37 @@
     </section>
 
   </main>
+
+  <!-- ============ نقشه‌ی انتخاب جا (روی همه‌چیز باز می‌شه) ============ -->
+  <div class="map-sheet" id="map-sheet" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
+    <div class="map-top">
+      <button class="map-x" id="map-close" type="button" data-i18n-aria="map_close">✕</button>
+      <h2 class="map-title" id="map-title" data-i18n="map_title">انتخاب از روی نقشه</h2>
+    </div>
+    <div class="map-search">
+      <input class="name-input map-q" id="map-q" type="text" dir="auto" autocomplete="off" maxlength="80" enterkeyhint="search" spellcheck="false">
+      <button class="map-find" id="map-find" type="button" aria-label="search">🔍</button>
+    </div>
+    <ul class="map-results" id="map-results" hidden></ul>
+    <div class="map-view" id="map-view" role="application">
+      <div class="map-tiles" id="map-tiles"></div>
+      <div class="map-pin" aria-hidden="true">📍</div>
+      <div class="map-zoom">
+        <button id="map-zin" type="button" aria-label="+">+</button>
+        <button id="map-zout" type="button" aria-label="-">&minus;</button>
+      </div>
+      <a class="map-attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+    </div>
+    <div class="map-bottom">
+      <div class="map-fail" id="map-fail" hidden>
+        <p id="map-fail-t"></p>
+        <input class="name-input map-link" id="map-link" type="text" dir="ltr" autocomplete="off" maxlength="300" spellcheck="false">
+        <p class="map-link-msg" id="map-link-msg" role="status"></p>
+      </div>
+      <p class="map-hint" id="map-hint" data-i18n="map_hint">نقشه رو بکش تا سنجاق روی جای قرار بیفته</p>
+      <button class="go" id="map-ok" type="button" data-i18n="map_ok">تأیید این نقطه</button>
+    </div>
+  </div>
 
   <script>
     /* =====================================================
@@ -1584,6 +1735,7 @@
         if (next.id === 'page-name') safe(() => { if (matchMedia('(hover: hover)').matches) nameInput.focus({ preventScroll: true }); });
         if (next.id === 'page-sender') safe(resetSender);
         if (next.id === 'page-name') safe(() => { nameSent = false; syncNameBtn(); });
+        if (next.id === 'page-place') safe(onEnterPlace);
         if (next.id === 'page-plan') safe(onEnterPlan);
         if (next.id === 'page-final') safe(renderFinal);
         // یه انفجار قلب موقع ورود به هر صفحه
@@ -1708,10 +1860,17 @@
       });
     }
 
+    // بعد از انتخاب قرار: صفحه‌ی «کجا؟» (به‌جز «تو ماشین» و «سورپرایز من» که جای مشخصی ندارن)
+    function placeNext(v) {
+      choices.placeShown = NO_PLACE.indexOf(v) < 0;
+      choices.place = null;
+      return choices.placeShown ? 'page-place' : 'page-plan';
+    }
+
     // صفحه‌ی «قرار چندمتونه؟»
     bindChoice('date-options', (v) => {
       choices.date = v;
-      delete choices.pick;
+      delete choices.pick; choices.place = null; choices.placeShown = false;
       saveAnswer({ event: 'date', date: v });
     }, (v) => DATE_PAGES[v] || 'page-final');
 
@@ -1720,14 +1879,14 @@
       choices.food = v;
       choices.pick = v;
       saveAnswer({ event: 'food', food: v, date: choices.date });
-    }, 'page-plan');
+    }, placeNext);
 
     // صفحه‌ی قرار دوم: سینما، کافه‌کتاب، موزه یا گالری، پارک
     bindChoice('activity-options', (v) => {
       choices.activity = v;
       choices.pick = v;
       saveAnswer({ event: 'activity', activity: v, date: choices.date });
-    }, 'page-plan');
+    }, placeNext);
 
     // صفحه‌ی قرار سوم: بولینگ، شهربازی، پیک‌نیک، کارگاه مشترک
     // (از همون رویداد 'activity' استفاده می‌کنه؛ date: 'third' مشخص می‌کنه مال کدوم قراره)
@@ -1735,14 +1894,14 @@
       choices.activity = v;
       choices.pick = v;
       saveAnswer({ event: 'activity', activity: v, date: choices.date });
-    }, 'page-plan');
+    }, placeNext);
 
     // صفحه‌ی قرار چهارم: شام دو نفره، شب‌گردی، سفر یک‌روزه، سورپرایز من
     bindChoice('special-options', (v) => {
       choices.activity = v;
       choices.pick = v;
       saveAnswer({ event: 'activity', activity: v, date: choices.date });
-    }, 'page-plan');
+    }, placeNext);
 
     yesBtn.addEventListener('click', () => {
       saveAnswer({ event: 'yes' });
@@ -1779,6 +1938,18 @@
         food_h1: 'غذا کجا بریم؟', o_fastfood: 'فست فود', o_restaurant: 'رستوران', o_cafe: 'کافی‌شاپ', o_car: 'تو ماشین',
         d2_h1: 'این بار چی‌کار کنیم؟', o_cinema: 'سینما', o_bookcafe: 'کافه‌کتاب', o_museum: 'موزه یا گالری', o_park: 'پارک',
         d3_h1: 'شاد و بامزه باشیم؟', o_bowling: 'بولینگ', o_funfair: 'شهربازی', o_picnic: 'پیک‌نیک', o_workshop: 'کارگاه مشترک', h_workshop: '(سفال، نقاشی)',
+        place_h1: 'کجا بریم؟', place_city: 'شهر', place_detect: '📍 شهرم رو تشخیص بده', place_detecting: 'در حال تشخیص…',
+        place_detected: (c) => 'به نظر توی ' + c + ' هستی 💖', place_far: 'به هیچ‌کدوم از این شهرها نزدیک نیستی؛ خودت انتخاب کن 🙂',
+        place_denied: 'اجازه نداده شد؛ شهر رو خودت انتخاب کن 🙂', place_privacy: 'مختصاتت جایی ذخیره یا ارسال نمی‌شه.',
+        place_nat: 'همه‌جا شعبه داره', place_loc: (c) => 'توی ' + c, place_other: '✏️ جای دیگه‌ای مدنظرمه', place_custom_ph: 'اسم جا یا محله…',
+        place_empty: 'برای این دسته هنوز پیشنهادی نداریم؛ اسمش رو خودت بنویس یا بعداً با هم انتخاب کنیم 💌',
+        place_go: 'ادامه', place_skip: 'بعداً با هم انتخاب می‌کنیم',
+        city_tehran: 'تهران', city_isfahan: 'اصفهان', city_shiraz: 'شیراز', city_mashhad: 'مشهد',
+        map_btn: '🗺️ از روی نقشه انتخاب کن', map_title: 'انتخاب از روی نقشه', map_close: 'بستن', map_search_ph: 'نام جا یا آدرس رو جست‌وجو کن…',
+        map_hint: 'نقشه رو بکش تا سنجاق روی جای قرار بیفته', map_ok: 'تأیید این نقطه', map_searching: 'در حال جست‌وجو…', map_nores: 'چیزی پیدا نشد؛ نقشه رو دستی بکش 🙂',
+        map_pin: 'نقطه‌ی انتخاب‌شده روی نقشه', map_change: 'تغییر', map_gmaps: 'مسیریابی در گوگل‌مپ', map_waze: 'Waze', map_copy: 'کپی مختصات', map_copied: 'کپی شد ✓',
+        map_fail: 'نقشه بارگذاری نشد 😕 می‌تونی لینک لوکیشن (گوگل‌مپ، نشان، بلد…) یا مختصات رو اینجا بچسبونی:', map_link_ph: 'لینک کامل یا مختصات، مثل 35.7,51.4',
+        map_link_bad: 'مختصاتی پیدا نشد (لینک کوتاه خونده نمی‌شه؛ لینک کامل یا مختصات رو بذار)', map_on_map: 'نقطه‌ی روی نقشه',
         d4_h1: 'یه قرار خاص‌تر؟', o_dinner: 'شام دو نفره', o_nightout: 'شب‌گردی', h_nightout: '(یه جای خوش‌منظره)', o_daytrip: 'سفر یک‌روزه', o_surprise: 'سورپرایز من',
         final_lead: 'پس قرارمون ثابت شد', final_sub: 'خیلی خوشحالم کردی 💖',
         plan_h1: 'کی بریم؟', plan_day: 'کدوم روز؟', plan_time: 'چه ساعتی؟', plan_note_ph: 'پیام کوتاه شما (اختیاری) 💌', plan_go: 'ثبت قرار 💖',
@@ -1803,6 +1974,18 @@
         food_h1: 'أين نتناول الطعام؟', o_fastfood: 'وجبات سريعة', o_restaurant: 'مطعم', o_cafe: 'مقهى', o_car: 'في السيارة',
         d2_h1: 'ماذا نفعل هذه المرة؟', o_cinema: 'سينما', o_bookcafe: 'مقهى كتب', o_museum: 'متحف أو معرض', o_park: 'حديقة',
         d3_h1: 'نمرح قليلاً؟', o_bowling: 'بولينغ', o_funfair: 'مدينة ملاهي', o_picnic: 'نزهة', o_workshop: 'ورشة مشتركة', h_workshop: '(فخّار، رسم)',
+        place_h1: 'أين نذهب؟', place_city: 'المدينة', place_detect: '📍 حدّدي مدينتي', place_detecting: 'جارٍ التحديد…',
+        place_detected: (c) => 'يبدو أنكِ في ' + c + ' 💖', place_far: 'لستِ قريبة من أي من هذه المدن؛ اختاري بنفسكِ 🙂',
+        place_denied: 'لم يُسمح بذلك؛ اختاري المدينة بنفسكِ 🙂', place_privacy: 'لا يُحفظ موقعكِ ولا يُرسل إلى أي مكان.',
+        place_nat: 'له فروع في كل مكان', place_loc: (c) => 'في ' + c, place_other: '✏️ لديّ مكان آخر في بالي', place_custom_ph: 'اسم المكان أو الحي…',
+        place_empty: 'لا توجد اقتراحات لهذه الفئة بعد؛ اكتبي اسم المكان أو نختاره معاً لاحقاً 💌',
+        place_go: 'متابعة', place_skip: 'نختار معاً لاحقاً',
+        city_tehran: 'طهران', city_isfahan: 'أصفهان', city_shiraz: 'شيراز', city_mashhad: 'مشهد',
+        map_btn: '🗺️ اختاري من الخريطة', map_title: 'الاختيار من الخريطة', map_close: 'إغلاق', map_search_ph: 'ابحثي عن اسم المكان أو العنوان…',
+        map_hint: 'حرّكي الخريطة لتضعي الدبوس على المكان', map_ok: 'تأكيد هذه النقطة', map_searching: 'جارٍ البحث…', map_nores: 'لم يُعثر على شيء؛ حرّكي الخريطة يدوياً 🙂',
+        map_pin: 'النقطة المختارة على الخريطة', map_change: 'تغيير', map_gmaps: 'الاتجاهات في خرائط غوغل', map_waze: 'Waze', map_copy: 'نسخ الإحداثيات', map_copied: 'تم النسخ ✓',
+        map_fail: 'تعذّر تحميل الخريطة 😕 يمكنكِ لصق رابط الموقع (خرائط غوغل…) أو الإحداثيات هنا:', map_link_ph: 'الرابط الكامل أو الإحداثيات، مثل 35.7,51.4',
+        map_link_bad: 'لم يتم العثور على إحداثيات (الروابط المختصرة لا تُقرأ؛ ضعي الرابط الكامل أو الإحداثيات)', map_on_map: 'نقطة على الخريطة',
         d4_h1: 'موعد أكثر تميّزاً؟', o_dinner: 'عشاء لشخصين', o_nightout: 'جولة ليلية', h_nightout: '(مكان بإطلالة جميلة)', o_daytrip: 'رحلة ليوم واحد', o_surprise: 'مفاجأتي',
         final_lead: 'إذن اتفقنا على موعدنا', final_sub: 'أسعدتِني كثيراً 💖',
         plan_h1: 'متى نذهب؟', plan_day: 'أي يوم؟', plan_time: 'أي ساعة؟', plan_note_ph: 'رسالة قصيرة (اختياري) 💌', plan_go: 'تأكيد الموعد 💖',
@@ -1827,6 +2010,18 @@
         food_h1: 'Where shall we eat?', o_fastfood: 'Fast food', o_restaurant: 'Restaurant', o_cafe: 'Café', o_car: 'In the car',
         d2_h1: 'What shall we do this time?', o_cinema: 'Cinema', o_bookcafe: 'Book café', o_museum: 'Museum or gallery', o_park: 'Park',
         d3_h1: 'Something fun?', o_bowling: 'Bowling', o_funfair: 'Fun fair', o_picnic: 'Picnic', o_workshop: 'Shared workshop', h_workshop: '(pottery, painting)',
+        place_h1: 'Where to?', place_city: 'City', place_detect: '📍 Detect my city', place_detecting: 'Detecting…',
+        place_detected: (c) => "Looks like you're in " + c + ' 💖', place_far: "You're not near any of these cities; please pick one 🙂",
+        place_denied: 'Permission was not given; please pick your city 🙂', place_privacy: 'Your coordinates are never saved or sent anywhere.',
+        place_nat: 'Branches everywhere', place_loc: (c) => 'In ' + c, place_other: '✏️ I have another place in mind', place_custom_ph: 'Place or neighborhood…',
+        place_empty: 'No suggestions for this category yet; type a place yourself or we can pick together later 💌',
+        place_go: 'Continue', place_skip: "We'll pick together later",
+        city_tehran: 'Tehran', city_isfahan: 'Isfahan', city_shiraz: 'Shiraz', city_mashhad: 'Mashhad',
+        map_btn: '🗺️ Pick on the map', map_title: 'Pick on the map', map_close: 'Close', map_search_ph: 'Search a place or address…',
+        map_hint: 'Drag the map to put the pin on the spot', map_ok: 'Confirm this spot', map_searching: 'Searching…', map_nores: 'Nothing found; drag the map by hand 🙂',
+        map_pin: 'Spot picked on the map', map_change: 'Change', map_gmaps: 'Directions in Google Maps', map_waze: 'Waze', map_copy: 'Copy coordinates', map_copied: 'Copied ✓',
+        map_fail: "The map couldn't load 😕 You can paste a location link (Google Maps…) or coordinates here:", map_link_ph: 'Full link or coordinates, e.g. 35.7,51.4',
+        map_link_bad: "No coordinates found (short links can't be read; paste the full link or coordinates)", map_on_map: 'Spot on the map',
         d4_h1: 'Something more special?', o_dinner: 'Dinner for two', o_nightout: 'Night out', h_nightout: '(somewhere with a view)', o_daytrip: 'Day trip', o_surprise: 'My surprise',
         final_lead: "So it's a date!", final_sub: 'You made me so happy 💖',
         plan_h1: 'When shall we go?', plan_day: 'Which day?', plan_time: 'What time?', plan_note_ph: 'A short message (optional) 💌', plan_go: 'Confirm our date 💖',
@@ -1877,7 +2072,7 @@
         if (i + 1 === NO_MAX) p.classList.add('final');
         msgs.appendChild(p);
       }
-      safe(() => { renderPlan(); renderFinal(); });
+      safe(() => { renderPlan(); renderFinal(); if (document.getElementById('page-place').classList.contains('active')) renderPlace(); });
       try { localStorage.setItem('love-lang', lang); } catch (err) { /* ذخیره نشد؛ مشکلی نیست */ }
     }
 
@@ -2072,6 +2267,334 @@
     });
 
     /* =====================================================
+       صفحه‌ی «کجا؟»: شهر (با تشخیص اختیاری و با اجازه) + جاهای پیشنهادی + جای دلخواه
+       فهرست‌ها توی PLACES هستن؛ برای اضافه‌کردن جا فقط یه اسم به آرایه‌ی همون شهر و دسته بده.
+       اسم‌ها اسم خاص‌ان؛ اگه نوشتن {n:'فارسی', e:'English'} توی انگلیسی همون e نشون داده می‌شه.
+       ===================================================== */
+    const CITIES = [
+      { k: 'tehran',  lat: 35.6892, lng: 51.3890 },
+      { k: 'isfahan', lat: 32.6546, lng: 51.6680 },
+      { k: 'shiraz',  lat: 29.5918, lng: 52.5837 },
+      { k: 'mashhad', lat: 36.2605, lng: 59.6168 }
+    ];
+    const NO_PLACE = ['car', 'surprise'];               // این دو تا جای مشخصی ندارن
+    const PLACE_CAT = { dinner: 'restaurant' };         // شام دو نفره از فهرست رستوران‌ها
+    const PLACES = {
+      national: {                                       // شعبه‌ی همه‌ی این شهرها رو دارن
+        fastfood: ['جان اسنک']
+      },
+      tehran: {
+        park: [{ n: 'پل طبیعت', e: 'Tabiat Bridge' }, { n: 'بام تهران', e: 'Tehran Roof' }, 'بوستان جمشیدیه', 'پارک ملت', 'پارک ساعی'],
+        museum: [{ n: 'کاخ گلستان', e: 'Golestan Palace' }, 'موزه ملی ایران', 'موزه هنرهای معاصر تهران', 'موزه سینما'],
+        cinema: ['پردیس سینمایی ملت', 'پردیس سینمایی کوروش', 'پردیس سینمایی چارسو'],
+        cafe: [{ n: 'کافه نادری', e: 'Café Naderi' }, { n: 'کافه شمرون', e: 'Café Shemroon' }, { n: 'کافه گدار', e: 'Café Godot' }, { n: 'کافه دو فرانس', e: 'Café de France' }, { n: 'کافه سینما', e: 'Cinema Café' }],
+        restaurant: [{ n: 'رستوران جمشیدیه', e: 'Jamshidiyeh Restaurant' }, { n: 'رستوران آناندا (گیاهی)', e: 'Ananda Vegetarian' }, { n: 'رستوران الیزه', e: 'Elysee Restaurant' }]
+      },
+      isfahan: {
+        park: [{ n: 'سی‌وسه‌پل', e: 'Si-o-se-pol' }, { n: 'پل خواجو', e: 'Khaju Bridge' }, 'باغ پرندگان', 'باغ گل‌ها', { n: 'کوه صفه', e: 'Soffeh Mountain' }],
+        museum: [{ n: 'کاخ عالی‌قاپو', e: 'Ali Qapu Palace' }, { n: 'کاخ چهل‌ستون', e: 'Chehel Sotoun' }, { n: 'کلیسای وانک', e: 'Vank Cathedral' }, 'موزه هنرهای معاصر اصفهان'],
+        restaurant: ['رستوران شهرزاد', { n: 'بریانی اعظم', e: 'Azam Beryani' }, { n: 'سفره‌خانه سنتی امام', e: 'Sofrekhaneh Sonnati' }, { n: 'رستوران خیام', e: 'Khayyam Restaurant' }],
+        cafe: [{ n: 'چایخانه سی‌وسه‌پل', e: 'Si-o-Seh Bridge Teahouse' }, { n: 'چایخانه قیصریه', e: 'Qeysarieh Teahouse' }, { n: 'کافه روزگار', e: 'Café Roozegar' }, { n: 'کافه‌ی تئاتر (هشت‌بهشت)', e: 'Theatre Café' }],
+        picnic: [{ n: 'کوه صفه', e: 'Soffeh Mountain' }]
+      },
+      shiraz: {
+        restaurant: [{ n: 'سرای مهر', e: 'Saray-e Mehr' }, { n: 'هفت‌خوان', e: 'Haft Khan' }, { n: 'باغ راز', e: 'Baghe Raaz' }],
+        cafe: [{ n: 'کافه فردوسی', e: 'Café Ferdowsi' }, { n: 'کافه هدایت', e: 'Café Hedayat' }, { n: 'کافه ترمه', e: 'Café Termeh' }, { n: 'کافه فروغ', e: 'Café Forough' }],
+        park: [{ n: 'باغ ارم', e: 'Eram Garden' }, 'باغ عفیف‌آباد', { n: 'باغ جهان‌نما', e: 'Jahan Nama Garden' }, { n: 'حافظیه', e: 'Hafezieh' }, { n: 'سعدیه', e: 'Saadieh' }],
+        museum: [{ n: 'ارگ کریم‌خان', e: 'Karim Khan Citadel' }, { n: 'موزه پارس', e: 'Pars Museum' }, { n: 'خانه‌ی قوام (نارنجستان)', e: 'Narenjestan-e Qavam' }]
+      },
+      mashhad: {
+        restaurant: [{ n: 'پسران کریم', e: 'Pesaran-e Karim' }, { n: 'بابا قدرت', e: 'Baba Qudrat' }, { n: 'معین درباری', e: 'Moein Darbari' }],
+        cafe: [{ n: 'چایخانه سنتی هزاردستان', e: 'Hezardestan Teahouse' }, { n: 'کافه نبات', e: 'Café Nabat' }],
+        park: ['پارک ملت', 'پارک کوهسنگی', 'پارک وکیل‌آباد'],
+        museum: [{ n: 'موزه‌ی آستان قدس رضوی', e: 'Astan Quds Razavi Museum' }],
+        picnic: [{ n: 'طرقبه', e: 'Torqabeh' }, { n: 'شاندیز', e: 'Shandiz' }]
+      }
+    };
+    const pName = (it) => typeof it === 'string' ? it : (LANG === 'en' && it.e ? it.e : it.n);
+    const pKey  = (it) => typeof it === 'string' ? it : it.n;       // اسم فارسی؛ همین برای ذخیره می‌ره
+    const cityName = (k) => T[LANG]['city_' + k];
+    const placeCat = () => PLACE_CAT[choices.pick] || choices.pick;
+
+    const cityChips = document.getElementById('city-chips'), cityDetect = document.getElementById('city-detect'), cityHint = document.getElementById('city-hint');
+    const placeNat = document.getElementById('place-nat'), placeNatChips = document.getElementById('place-nat-chips');
+    const placeLoc = document.getElementById('place-loc'), placeLocChips = document.getElementById('place-loc-chips'), placeLocLabel = document.getElementById('place-loc-label');
+    const placeEmpty = document.getElementById('place-empty'), placeOtherBox = document.getElementById('place-other-box');
+    const placeOther = document.getElementById('place-other'), placeCustom = document.getElementById('place-custom');
+    const placeGo = document.getElementById('place-go'), placeSkip = document.getElementById('place-skip');
+    let placeSel = { cat: '', city: '', name: '', custom: false, pin: null };   // انتخاب فعلی
+    let placeBusy = false, hintKey = null;
+
+    function syncPlaceBtn() {
+      const text = placeSel.custom ? cleanNote(placeCustom.value) : '';
+      placeGo.disabled = placeBusy || !placeSel.city || !((placeSel.custom ? text : placeSel.name) || placeSel.pin);
+    }
+    function makePlaceChip(label, selected, onClick, extra) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip' + (extra ? ' ' + extra : '') + (selected ? ' selected' : '');
+      const a = document.createElement('span'); a.textContent = label; b.appendChild(a);
+      b.addEventListener('click', onClick);
+      return b;
+    }
+    function renderPlace() {
+      const t = T[LANG], cat = placeCat();
+      if (placeSel.cat !== cat) placeSel = { cat, city: placeSel.city, name: '', custom: false, pin: null };   // دسته عوض شده: جای قبلی پاک، شهر می‌مونه
+      // شهرها
+      cityChips.textContent = '';
+      CITIES.forEach((c) => cityChips.appendChild(makePlaceChip(cityName(c.k), placeSel.city === c.k, () => {
+        placeSel.city = c.k; placeSel.name = ''; placeSel.custom = false; placeSel.pin = null; hintKey = null;
+        safe(() => localStorage.setItem('love-city', c.k));
+        renderPlace();
+      })));
+      cityHint.textContent = hintKey ? (typeof t[hintKey] === 'function' ? t[hintKey](cityName(placeSel.city)) : t[hintKey]) : t.place_privacy;
+      // جاها
+      const nat = (PLACES.national[cat] || []), loc = (placeSel.city && PLACES[placeSel.city] && PLACES[placeSel.city][cat]) || [];
+      const pick = (it) => () => { placeSel.name = pKey(it); placeSel.custom = false; placeCustom.value = ''; renderPlace(); };
+      const fill = (box, items) => { box.textContent = ''; items.forEach((it) => box.appendChild(makePlaceChip(pName(it), !placeSel.custom && placeSel.name === pKey(it), pick(it)))); };
+      placeNat.hidden = !placeSel.city || !nat.length; fill(placeNatChips, nat);
+      placeLoc.hidden = !placeSel.city || !loc.length; fill(placeLocChips, loc);
+      placeLocLabel.textContent = placeSel.city ? t.place_loc(cityName(placeSel.city)) : '';
+      placeEmpty.hidden = !placeSel.city || nat.length || loc.length;
+      placeEmpty.textContent = t.place_empty;
+      placeOtherBox.hidden = !placeSel.city;
+      placeOther.classList.toggle('selected', placeSel.custom);
+      placeCustom.hidden = !placeSel.custom;
+      placeCustom.placeholder = t.place_custom_ph;
+      renderPin();
+      syncPlaceBtn();
+    }
+    placeOther.addEventListener('click', () => {
+      placeSel.custom = !placeSel.custom;
+      if (placeSel.custom) { placeSel.name = ''; renderPlace(); safe(() => placeCustom.focus({ preventScroll: true })); }
+      else renderPlace();
+    });
+    placeCustom.addEventListener('input', syncPlaceBtn);
+
+    // تشخیص شهر: فقط با زدن دکمه و اجازه‌ی خود آدم؛ مختصات همین‌جا با ۴ شهر مقایسه می‌شه و جایی ذخیره یا فرستاده نمی‌شه
+    const distKm = (a, b, c, d) => {
+      const r = Math.PI / 180, dLat = (c - a) * r, dLng = (d - b) * r;
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dLng / 2) ** 2;
+      return 12742 * Math.asin(Math.sqrt(h));
+    };
+    cityDetect.addEventListener('click', () => {
+      if (!navigator.geolocation) { hintKey = 'place_denied'; renderPlace(); return; }
+      cityDetect.disabled = true; hintKey = 'place_detecting'; renderPlace();
+      navigator.geolocation.getCurrentPosition((pos) => {
+        cityDetect.disabled = false;
+        let best = null, bd = 1e9;
+        CITIES.forEach((c) => { const d = distKm(pos.coords.latitude, pos.coords.longitude, c.lat, c.lng); if (d < bd) { bd = d; best = c; } });
+        if (best && bd <= 120) {                      // تا ۱۲۰ کیلومتر از مرکز شهر
+          placeSel.city = best.k; placeSel.name = ''; placeSel.custom = false; placeSel.pin = null; hintKey = 'place_detected';
+          safe(() => localStorage.setItem('love-city', best.k));
+        } else hintKey = 'place_far';
+        renderPlace();
+      }, () => { cityDetect.disabled = false; hintKey = 'place_denied'; renderPlace(); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+    });
+
+
+    /* =====================================================
+       نقشه‌ی داخل صفحه (بدون کتابخونه‌ی بیرونی؛ کاشی‌های OpenStreetMap)
+       سنجاق وسط نقشه ثابته و نقشه زیرش کشیده می‌شه: روی موبایل ساده‌ترین و دقیق‌ترین راهه.
+       مختصاتِ «جای قرار» ذخیره می‌شه، نه مختصات خود بازدیدکننده.
+       ===================================================== */
+    const TILE_URL = (z, x, y) => 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
+    const mapSheet = document.getElementById('map-sheet'), mapView = document.getElementById('map-view'), mapTilesEl = document.getElementById('map-tiles');
+    const mapQ = document.getElementById('map-q'), mapFind = document.getElementById('map-find'), mapResults = document.getElementById('map-results');
+    const mapFail = document.getElementById('map-fail'), mapFailT = document.getElementById('map-fail-t'), mapLink = document.getElementById('map-link'), mapLinkMsg = document.getElementById('map-link-msg');
+    const mapOk = document.getElementById('map-ok'), mapClose = document.getElementById('map-close'), mapHint = document.getElementById('map-hint');
+    const placeMap = document.getElementById('place-map'), placePin = document.getElementById('place-pin'), placePinT = document.getElementById('place-pin-t');
+    const pinG = document.getElementById('pin-g'), pinW = document.getElementById('pin-w'), pinCopy = document.getElementById('pin-copy'), pinChange = document.getElementById('pin-change');
+    const TS = 256, MIN_Z = 3, MAX_Z = 18;
+    const M = { lat: 35.69, lng: 51.39, z: 12, W: 0, H: 0, tiles: new Map(), loaded: 0, errors: 0, hit: null, failTimer: 0, last: 0 };
+    const mProj = (la, ln, z) => { const n = TS * Math.pow(2, z), s = Math.sin(Math.max(-85, Math.min(85, la)) * Math.PI / 180); return { x: (ln + 180) / 360 * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }; };
+    const mUnproj = (x, y, z) => { const n = TS * Math.pow(2, z); return { lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, lng: x / n * 360 - 180 }; };
+    let mapRaf = 0;
+    const mapDraw = () => { if (!mapRaf) mapRaf = requestAnimationFrame(() => { mapRaf = 0; mapRender(); }); };
+    function mapRender() {
+      M.W = mapView.clientWidth; M.H = mapView.clientHeight;
+      if (!M.W || !M.H) return;
+      const c = mProj(M.lat, M.lng, M.z), x0 = c.x - M.W / 2, y0 = c.y - M.H / 2, n = Math.pow(2, M.z), need = new Set();
+      const ty0 = Math.max(0, Math.floor(y0 / TS)), ty1 = Math.min(n - 1, Math.floor((y0 + M.H) / TS));
+      for (let ty = ty0; ty <= ty1; ty++) for (let tx = Math.floor(x0 / TS); tx <= Math.floor((x0 + M.W) / TS); tx++) {
+        const wx = ((tx % n) + n) % n, key = M.z + '/' + wx + '/' + ty + '@' + tx;
+        need.add(key);
+        let img = M.tiles.get(key);
+        if (!img) {
+          img = new Image(); img.className = 'map-tile'; img.alt = ''; img.draggable = false; img.decoding = 'async';
+          img.onload = () => { M.loaded++; img.classList.add('on'); };
+          img.onerror = () => { M.errors++; };
+          img.src = TILE_URL(M.z, wx, ty);
+          mapTilesEl.appendChild(img); M.tiles.set(key, img);
+        }
+        img.style.transform = 'translate(' + Math.round(tx * TS - x0) + 'px,' + Math.round(ty * TS - y0) + 'px)';
+      }
+      M.tiles.forEach((img, k) => { if (!need.has(k)) { img.remove(); M.tiles.delete(k); } });
+    }
+    function mapSet(lat, lng, z) {
+      if (!isFinite(lat) || !isFinite(lng)) return;
+      M.lat = Math.max(-84, Math.min(84, lat)); M.lng = ((lng + 540) % 360) - 180;
+      if (z != null) M.z = Math.max(MIN_Z, Math.min(MAX_Z, z));
+      mapDraw();
+    }
+    const mapZoom = (d) => mapSet(M.lat, M.lng, M.z + d);
+    // کشیدن با یه انگشت/موس، بزرگ‌نمایی با دو انگشت یا چرخ موس یا دابل‌کلیک
+    const ptrs = new Map(); let pinch = 0;
+    mapView.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('.map-zoom, .map-attr')) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { mapView.setPointerCapture(e.pointerId); } catch (err) { /* مهم نیست */ } pinch = 0; });
+    mapView.addEventListener('pointermove', (e) => {
+      const p = ptrs.get(e.pointerId); if (!p) return;
+      if (ptrs.size === 1) {
+        const c = mProj(M.lat, M.lng, M.z), r = mUnproj(c.x - (e.clientX - p.x), c.y - (e.clientY - p.y), M.z);
+        p.x = e.clientX; p.y = e.clientY; mapSet(r.lat, r.lng); M.hit = null;
+      } else {
+        p.x = e.clientX; p.y = e.clientY;
+        const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (!pinch) pinch = d; else if (d / pinch > 1.45) { mapZoom(1); pinch = d; } else if (d / pinch < .69) { mapZoom(-1); pinch = d; }
+      }
+    });
+    const mapUp = (e) => { ptrs.delete(e.pointerId); pinch = 0; };
+    mapView.addEventListener('pointerup', mapUp); mapView.addEventListener('pointercancel', mapUp);
+    mapView.addEventListener('wheel', (e) => { e.preventDefault(); const t = Date.now(); if (t - M.last > 180) { M.last = t; mapZoom(e.deltaY < 0 ? 1 : -1); } }, { passive: false });
+    mapView.addEventListener('dblclick', () => mapZoom(1));
+    document.getElementById('map-zin').addEventListener('click', () => mapZoom(1));
+    document.getElementById('map-zout').addEventListener('click', () => mapZoom(-1));
+    window.addEventListener('resize', () => { if (!mapSheet.hidden) mapDraw(); });
+
+    // اگه کاشی‌ها بالا نیومدن (فیلتر/قطعی)، به‌جاش لینک یا مختصات چسبونده می‌شه
+    const toAscii = (v) => String(v || '').replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/٫/g, '.');
+    function parseCoords(raw) {
+      let s = toAscii(raw).trim(); if (!s) return null;
+      try { s = decodeURIComponent(s); } catch (err) { /* همون که هست */ }
+      let m = s.match(/[?&#](?:lat|latitude)=(-?\d+(?:\.\d+)?)[\s\S]*?[&#?](?:lng|lon|long|longitude)=(-?\d+(?:\.\d+)?)/i)
+        || s.match(/@(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/)
+        || s.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/)
+        || s.match(/(-?\d{1,2}\.\d+)\s*[,،;\s\/]\s*(-?\d{1,3}\.\d+)/);
+      if (!m) return null;
+      const lat = +m[1], lng = +m[2];
+      return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+    }
+    function checkMapFail() {
+      clearTimeout(M.failTimer);
+      M.failTimer = setTimeout(() => {
+        if (mapSheet.hidden || M.loaded > 0) return;
+        mapFail.hidden = false; safe(() => mapRender());
+      }, 7000);
+    }
+    mapLink.addEventListener('input', () => {
+      const t = T[LANG], v = mapLink.value.trim();
+      if (!v) { mapLinkMsg.textContent = ''; return; }
+      const c = parseCoords(v);
+      if (!c) { mapLinkMsg.textContent = t.map_link_bad; return; }
+      mapLinkMsg.textContent = '';
+      setPin({ lat: c.lat, lng: c.lng, label: '' }); closeMap(true);
+    });
+
+    // جست‌وجوی اسم/آدرس (Nominatim؛ فقط با زدن دکمه یا Enter، حداکثر هر ~۱ ثانیه)
+    let lastSearch = 0;
+    function mapSearch() {
+      const t = T[LANG], q = mapQ.value.trim(); if (!q) return;
+      const now = Date.now(); if (now - lastSearch < 1100) return; lastSearch = now;
+      mapResults.hidden = false; mapResults.textContent = '';
+      const note = (txt) => { const li = document.createElement('li'); li.className = 'note'; li.textContent = txt; mapResults.appendChild(li); };
+      note(t.map_searching);
+      const city = CITIES.find((c) => c.k === placeSel.city) || CITIES[0];
+      const box = [city.lng - .6, city.lat + .6, city.lng + .6, city.lat - .6].join(',');
+      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=ir&accept-language=' + LANG + '&viewbox=' + box + '&q=' + encodeURIComponent(q + ' ' + cityName(city.k));
+      safe(() => fetch(url).then((r) => r.json()).then((rows) => {
+        mapResults.textContent = '';
+        if (!Array.isArray(rows) || !rows.length) { note(t.map_nores); return; }
+        rows.forEach((r) => {
+          const li = document.createElement('li'); li.tabIndex = 0;
+          const label = String(r.display_name || '').split(',').slice(0, 3).join('،').trim();
+          li.textContent = label;
+          const la = +r.lat, ln = +(r.lon != null ? r.lon : r.lng);
+          const go = () => { if (!isFinite(la) || !isFinite(ln)) return; mapSet(la, ln, 17); M.hit = { lat: la, lng: ln, label: label.slice(0, 60) }; mapResults.hidden = true; };
+          li.addEventListener('click', go); li.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+          mapResults.appendChild(li);
+        });
+      }).catch(() => { mapResults.textContent = ''; note(t.map_nores); }));
+    }
+    mapFind.addEventListener('click', mapSearch);
+    mapQ.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); mapSearch(); } });
+
+    function openMap() {
+      const t = T[LANG], city = CITIES.find((c) => c.k === placeSel.city);
+      if (!city) return;
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t[el.dataset.i18nAria]));
+      mapQ.placeholder = t.map_search_ph; mapLink.placeholder = t.map_link_ph; mapFailT.textContent = t.map_fail;
+      mapLink.value = ''; mapLinkMsg.textContent = ''; mapFail.hidden = true; mapResults.hidden = true; M.hit = null; M.loaded = 0; M.errors = 0;
+      mapSheet.hidden = false; document.body.style.overflow = 'hidden';
+      const pin = placeSel.pin;
+      M.W = 0; mapTilesEl.textContent = ''; M.tiles.clear();
+      mapSet(pin ? pin.lat : city.lat, pin ? pin.lng : city.lng, pin ? 16 : 12);
+      checkMapFail();
+      safe(() => mapClose.focus({ preventScroll: true }));
+    }
+    function closeMap(keepPin) {
+      clearTimeout(M.failTimer);
+      mapSheet.hidden = true; document.body.style.overflow = '';
+      safe(() => placeMap.focus({ preventScroll: true }));
+    }
+    function setPin(pin) {
+      if (!isFinite(pin.lat) || !isFinite(pin.lng)) return;
+      placeSel.pin = { lat: Math.round(pin.lat * 1e5) / 1e5, lng: Math.round(pin.lng * 1e5) / 1e5, label: pin.label || '' };
+      renderPlace();
+    }
+    mapOk.addEventListener('click', () => {
+      let label = '';
+      if (M.hit && Math.abs(M.hit.lat - M.lat) < .0008 && Math.abs(M.hit.lng - M.lng) < .0008) label = M.hit.label;   // ~۸۰ متر
+      setPin({ lat: M.lat, lng: M.lng, label }); closeMap();
+    });
+    mapClose.addEventListener('click', () => closeMap());
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mapSheet.hidden) closeMap(); });
+    placeMap.addEventListener('click', openMap);
+    pinChange.addEventListener('click', openMap);
+
+    // کارت «نقطه‌ی انتخاب‌شده» توی صفحه‌ی «کجا؟»: مسیریابی با گوگل‌مپ و Waze + کپی مختصات
+    function renderPin() {
+      const t = T[LANG], pin = placeSel.pin;
+      placePin.hidden = !pin;
+      if (!pin) return;
+      const ll = pin.lat.toFixed(5) + ',' + pin.lng.toFixed(5);
+      placePinT.textContent = '🗺️ ' + (pin.label ? pin.label : t.map_pin);
+      pinG.textContent = t.map_gmaps; pinG.href = 'https://www.google.com/maps/dir/?api=1&destination=' + ll;
+      pinW.textContent = t.map_waze;  pinW.href = 'https://waze.com/ul?ll=' + ll + '&navigate=yes';
+      pinCopy.textContent = t.map_copy; pinChange.textContent = t.map_change;
+      pinCopy.onclick = () => {
+        const done = () => { pinCopy.textContent = t.map_copied; setTimeout(() => { pinCopy.textContent = T[LANG].map_copy; }, 1600); };
+        safe(() => { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ll).then(done, done); else done(); });
+      };
+    }
+
+    function onEnterPlace() {
+      placeBusy = false; placeSkip.disabled = false;
+      if (!placeSel.city) safe(() => { const c = localStorage.getItem('love-city'); if (CITIES.some((x) => x.k === c)) placeSel.city = c; });
+      renderPlace();
+    }
+    function leavePlace(save) {
+      if (placeBusy) return;
+      placeBusy = true; placeGo.disabled = true; placeSkip.disabled = true; placeCustom.blur();
+      if (save) {
+        const name = placeSel.custom ? cleanNote(placeCustom.value) : placeSel.name;
+        const pin = placeSel.pin;
+        choices.place = { city: placeSel.city, name: name || (pin ? (pin.label || T[LANG].map_on_map) : ''), custom: placeSel.custom, pin };
+        const data = { event: 'place', city: placeSel.city, place: name, custom: placeSel.custom, date: choices.date };
+        if (pin) { data.lat = pin.lat; data.lng = pin.lng; if (pin.label) data.label = pin.label; }
+        saveAnswer(data);
+        const r = placeGo.getBoundingClientRect();
+        safe(() => burst(r.left + r.width / 2, r.top + r.height / 2, 14, Math.min(200, innerWidth * .45)));
+      } else {
+        choices.place = null;
+        saveAnswer({ event: 'place', skip: true, date: choices.date });
+      }
+      setTimeout(() => goTo('page-plan'), reduceMotion ? 0 : 700);
+    }
+    placeGo.addEventListener('click', () => { if (!placeGo.disabled) leavePlace(true); });
+    placeSkip.addEventListener('click', () => leavePlace(false));
+    placeCustom.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!placeGo.disabled) leavePlace(true); }
+    });
+
+    /* =====================================================
        صفحه‌ی برنامه‌ریزی: روز، ساعت و یه پیام کوتاه (اختیاری)
        بعد از تأیید، روی صفحه‌ی آخر خلاصه‌ی کامل قرار نشون داده می‌شه.
        ===================================================== */
@@ -2123,7 +2646,7 @@
       if (!choices.date || !choices.pick) return '';
       const em = document.querySelector('.opt[data-value="' + choices.pick + '"] .emo');
       const hint = t['h_' + choices.pick];
-      return t.sum_date(t['o_' + choices.date]) + ' · ' + t['o_' + choices.pick] + (hint ? ' ' + hint : '') + (em ? ' ' + em.textContent : '');
+      return t.sum_date(t['o_' + choices.date]) + ' · ' + t['o_' + choices.pick] + (hint ? ' ' + hint : '') + (em ? ' ' + em.textContent : '') + (choices.place && choices.place.name ? ' · ' + choices.place.name : '');
     }
 
     function syncPlanBtn() { planGo.disabled = planBusy || !(planSel.day && planSel.time); }
@@ -2399,7 +2922,8 @@
        ===================================================== */
     document.querySelectorAll('.back').forEach((b) => {
       b.addEventListener('click', () => {
-        const target = b.dataset.back === '__choice' ? (DATE_PAGES[choices.date] || 'page-which') : b.dataset.back;
+        const toPlace = b.dataset.back === '__choice' && b.closest('#page-plan') && choices.placeShown;
+        const target = toPlace ? 'page-place' : (b.dataset.back === '__choice' ? (DATE_PAGES[choices.date] || 'page-which') : b.dataset.back);
         goTo(target);
       });
     });
