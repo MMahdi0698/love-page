@@ -5,12 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffb4d0">
   <!-- امنیت: فقط به منابعی که صفحه لازم داره اجازه می‌ده (فونت گوگل، Worker، نقشه‌ی OSM و جستجوی Nominatim) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src https://*.workers.dev https://nominatim.openstreetmap.org; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.openstreetmap.fr https://*.openstreetmap.de https://*.cartocdn.com; connect-src https:; frame-src https://www.google.com https://maps.google.com; base-uri 'none'; form-action 'none'">
   <title>یه سوال کوچولو 💖</title>
+  <meta name="description" content="یه سوال کوچولو دارم… بیا ببین چیه 💌">
+
+  <!-- پیش‌نمایش لینک (تلگرام، واتساپ، ایتا و...). عکس og.jpg باید کنار index.html توی مخزن Pages باشه -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="💌">
+  <meta property="og:title" content="یه سوال کوچولو 💖">
+  <meta property="og:description" content="یه چیزی هست که می‌خوام ازت بپرسم… بیا ببین چیه 💌">
+  <meta property="og:url" content="https://mmahdi0698.github.io/love-page/">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:image" content="https://mmahdi0698.github.io/love-page/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="یه قلب قرمز و نوشته‌ی «یه سوال کوچولو»">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="یه سوال کوچولو 💖">
+  <meta name="twitter:description" content="یه چیزی هست که می‌خوام ازت بپرسم… بیا ببین چیه 💌">
+  <meta name="twitter:image" content="https://mmahdi0698.github.io/love-page/og.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 29'%3E%3Cpath fill='%23e11d48' d='M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z'/%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <!-- فونت بدون مسدودکردن اولین نمایش: صفحه همون لحظه با فونت سیستم رسم می‌شه و بعد فونت جایگزین می‌شه.
+       Vazirmatn فونت متغیره؛ یه بازه‌ی وزن (400..900) یعنی یه فایل به‌جای سه تا -->
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all';window.__fcss=1">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400..900&display=swap" rel="stylesheet"></noscript>
 
   <style>
     /* =====================================================
@@ -84,7 +106,6 @@
       height: var(--s);
       opacity: 0;
       animation: float var(--dur) linear forwards;
-      will-change: transform, opacity;
     }
     .heart svg, .burst svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
@@ -131,7 +152,13 @@
     html.lite .badge { filter: none; }
     html.lite .sticker { filter: none; text-shadow: 0 2px 6px rgba(190, 30, 80, .3); }
     html.lite .tiny i:nth-child(even) { display: none; }
-    html.lite .page.active { animation-duration: .4s; }
+    /* حالت خیلی سبک (رم ≤ ۲ گیگ، پردازنده‌ی ضعیف، حالت صرفه‌جویی در داده یا اینترنت کند): کمترین افکت */
+    .mini[hidden] { display: none; }
+    html.eco .tiny i { animation: none; opacity: .3; }
+    html.eco .tiny i:nth-child(n+5) { display: none; }
+    /* مرورگرهای قدیمی بدون min() یا aspect-ratio: باکس همچنان درست و مربع می‌مونه */
+    @supports not (width: min(1px, 2px)) { :root { --card-w: 92vw; } }
+    @supports not (aspect-ratio: 1 / 1) { .card { height: var(--card-w); } }
 
     .noscript-note {
       position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
@@ -477,12 +504,12 @@
     /* در حال جستجو: رادار کوچیک (دو موج که پخش می‌شن) + نور متحرک روی فیلد + نقطه‌های پرنده */
     .sender-status[data-state="checking"] { display: block; background: radial-gradient(circle, var(--red-2) 0 24%, transparent 27%); }
     .sender-status[data-state="checking"]::before, .sender-status[data-state="checking"]::after {
-      content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--red-2); opacity: 0;
+      content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; border: 2px solid var(--red-2); opacity: 0;
       animation: senderRadar 1.5s ease-out infinite;
     }
     .sender-status[data-state="checking"]::after { animation-delay: .75s; }
     @keyframes senderRadar { 0% { transform: scale(.2); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
-    .sender-scan { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+    .sender-scan { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 999px; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
     .sender-scan::before {
       content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
       background: linear-gradient(90deg, transparent, rgba(255, 105, 150, .30), rgba(255, 255, 255, .55), rgba(255, 105, 150, .30), transparent);
@@ -613,7 +640,7 @@
     }
     .mini:hover { background: #fff; } .mini:active { transform: scale(.95); }
     .map-sheet {
-      position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 8px;
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; display: flex; flex-direction: column; gap: 8px;
       padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
       background: linear-gradient(180deg, #ffe9f0, #ffd3e2); animation: optIn .3s ease both;
     }
@@ -634,13 +661,20 @@
     .map-results li.note { cursor: default; opacity: .75; }
     .map-view { position: relative; flex: 1; min-height: 200px; overflow: hidden; border-radius: 24px; background: #e8dfe3; border: 2px solid rgba(255, 255, 255, .95); box-shadow: 0 8px 22px rgba(214, 51, 108, .22); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
     .map-view:active { cursor: grabbing; }
-    .map-tiles { position: absolute; inset: 0; }
+    .map-tiles { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
     .map-tile { position: absolute; left: 0; top: 0; width: 256px; height: 256px; max-width: none; opacity: 0; transition: opacity .25s ease; pointer-events: none; user-select: none; -webkit-user-drag: none; }
     .map-tile.on { opacity: 1; }
     .map-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); font-size: 2.4rem; line-height: 1; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35)); pointer-events: none; }
     .map-zoom { position: absolute; inset-inline-end: 10px; bottom: 28px; display: flex; flex-direction: column; gap: 6px; }
     .map-zoom button { width: 2.6rem; height: 2.6rem; border: 0; border-radius: 12px; font: inherit; font-size: 1.4rem; font-weight: 900; color: var(--rose-text); cursor: pointer; background: rgba(255, 255, 255, .94); box-shadow: 0 3px 10px rgba(0, 0, 0, .2); }
     .map-attr { position: absolute; left: 0; bottom: 0; padding: 2px 8px; font-size: 11px; color: #333; background: rgba(255, 255, 255, .8); text-decoration: none; border-top-right-radius: 8px; direction: ltr; }
+    .map-tabs { display: flex; gap: 8px; }
+    .map-tab { flex: 1; border: 0; border-radius: 999px; padding: .5em .6em; font: inherit; font-size: .95rem; font-weight: 800; color: var(--rose-text); background: rgba(255, 255, 255, .75); cursor: pointer; box-shadow: 0 3px 10px rgba(214, 51, 108, .12); }
+    .map-tab.on { color: #fff; background: linear-gradient(135deg, var(--red-1), var(--red-2)); }
+    .map-gview { position: relative; flex: 1; min-height: 200px; overflow: hidden; border-radius: 24px; background: #e8dfe3; border: 2px solid rgba(255, 255, 255, .9); }
+    .map-gview iframe { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    .map-view[hidden], .map-gview[hidden] { display: none; }
+    .map-results li.first { background: rgba(255, 228, 238, .9); }
     .map-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .map-hint { font-size: clamp(.82rem, 3.4vw, .95rem); font-weight: 700; color: var(--rose-soft); text-align: center; }
     .map-fail { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: .6em .8em; border-radius: 18px; background: rgba(255, 255, 255, .85); }
@@ -1213,6 +1247,8 @@
             <div class="place-pin-actions">
               <a class="mini" id="pin-g" target="_blank" rel="noopener"></a>
               <a class="mini" id="pin-w" target="_blank" rel="noopener"></a>
+              <a class="mini" id="pin-open" hidden></a>
+              <button class="mini" id="pin-share" type="button" hidden></button>
               <button class="mini" id="pin-copy" type="button"></button>
               <button class="mini" id="pin-change" type="button"></button>
             </div>
@@ -1296,7 +1332,14 @@
       <input class="name-input map-q" id="map-q" type="text" dir="auto" autocomplete="off" maxlength="80" enterkeyhint="search" spellcheck="false">
       <button class="map-find" id="map-find" type="button" aria-label="search">🔍</button>
     </div>
+    <div class="map-tabs" role="tablist">
+      <button class="map-tab on" id="mt-osm" type="button" role="tab" aria-selected="true" data-i18n="map_tab_osm">🗺️ نقشه (سنجاق)</button>
+      <button class="map-tab" id="mt-g" type="button" role="tab" aria-selected="false" data-i18n="map_tab_g">🌐 گوگل‌مپ</button>
+    </div>
     <ul class="map-results" id="map-results" hidden></ul>
+    <div class="map-gview" id="map-gview" hidden>
+      <iframe id="map-gframe" title="Google Maps" loading="lazy" referrerpolicy="no-referrer" src="about:blank"></iframe>
+    </div>
     <div class="map-view" id="map-view" role="application">
       <div class="map-tiles" id="map-tiles"></div>
       <div class="map-pin" aria-hidden="true">📍</div>
@@ -1334,19 +1377,32 @@
 
     /* =====================================================
        حالت سبک: روی گوشی‌های ضعیف (رم/پردازنده‌ی کم) یا وقتی فریم‌ریت پایینه، خودکار روشن می‌شه
-       (برای تست دستی: آدرس رو با ?fx=lite یا ?fx=full باز کن)
+       (برای تست دستی: آدرس رو با ?fx=lite یا ?fx=eco یا ?fx=full باز کن)
        ===================================================== */
     const root = document.documentElement;
-    let LITE = false;
+    let LITE = false, ECO = false;
+    const CAN_ANIM = typeof Element !== 'undefined' && !!Element.prototype.animate;   // مرورگر خیلی قدیمی: انفجار قلب‌ها بی‌صدا حذف می‌شه
     (function detectLite() {
       let forced = null, saved = null;
       try { forced = new URLSearchParams(location.search).get('fx'); } catch (e) { /* مرورگر قدیمی */ }
       try { saved = localStorage.getItem('fxLite'); } catch (e) { /* حافظه در دسترس نیست */ }
       const weak = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
                    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
-      LITE = forced === 'lite' ? true : forced === 'full' ? false : (saved === '1' || !!weak);
+      // رم ≤ ۲ گیگ یا ≤ ۲ هسته ← حالت خیلی سبک (کندی اینترنت یا فیلترشکن ربطی به قدرت گوشی نداره و اینجا حساب نمی‌شه)
+      const tiny = (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+                   (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+      ECO = forced === 'eco' ? true : (forced === 'lite' || forced === 'full') ? false : (saved === '2' || !!tiny);
+      LITE = ECO || (forced === 'lite' ? true : forced === 'full' ? false : (saved === '1' || !!weak));
       root.classList.toggle('lite', LITE);
+      root.classList.toggle('eco', ECO);
     })();
+    function goEco() {
+      if (ECO) return;
+      ECO = true; LITE = true;
+      root.classList.add('lite'); root.classList.add('eco');
+      try { localStorage.setItem('fxLite', '2'); } catch (e) { /* مهم نیست */ }
+      safe(() => { resizeFx(true); trimHearts(); });
+    }
     function goLite() {
       if (LITE) return;
       LITE = true;
@@ -1368,7 +1424,7 @@
     /* =====================================================
        قلب‌های شناور پس‌زمینه
        ===================================================== */
-    const heartCap = () => LITE ? 7 : (innerWidth < 600 ? 12 : 18);
+    const heartCap = () => ECO ? 4 : LITE ? 7 : (innerWidth < 600 ? 12 : 18);
     let liveHearts = 0;
     function spawnHeart(initial = false) {
       liveHearts++;
@@ -1395,7 +1451,8 @@
        انفجار قلب‌های کوچولو (DOM)
        ===================================================== */
     function burst(x, y, count = 8, spread = 120, layer = burstLayer) {
-      if (reduceMotion) return;
+      if (reduceMotion || !CAN_ANIM) return;
+      count = ECO ? Math.max(3, Math.ceil(count * .4)) : LITE ? Math.ceil(count * .7) : count;
       for (let i = 0; i < count; i++) {
         const el = document.createElement('i');
         el.className = 'burst';
@@ -1424,6 +1481,7 @@
        قلب‌های پرتاب‌شده: از پایین صفحه شلیک می‌شن، بالا می‌رن و می‌ترکن
        ===================================================== */
     function launchHeart() {
+      if (!CAN_ANIM || ECO) return;
       const size = rand(20, 34);
       const x0 = rand(.08, .92) * innerWidth;
       const y0 = innerHeight + 50;
@@ -1513,7 +1571,7 @@
     const parts = [];
     let W = 0, H = 0, DPR = 1, running = false, last = 0;
     let avgMs = 16.7, frames = 0;
-    const partCap = () => LITE ? 60 : 130;
+    const partCap = () => ECO ? 30 : LITE ? 60 : 130;
 
     function resizeFx(force) {
       // روی موبایل با بالا/پایین رفتن نوار آدرس innerHeight عوض می‌شه؛ بوم رو هر بار از نو نمی‌سازیم
@@ -1555,7 +1613,7 @@
       // اگه فریم‌ها کنده، خودکار به حالت سبک می‌ریم
       if (ms < 200) {
         avgMs = avgMs * .92 + ms * .08;
-        if (++frames > 50 && avgMs > 27) goLite();
+        if (++frames > 50) { if (avgMs > 45) goEco(); else if (avgMs > 27) goLite(); }
       }
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1622,7 +1680,7 @@
     // پخش چند ستاره به همه طرف
     function sparkle(x, y, n = 10, speed = 3) {
       if (reduceMotion) return;
-      if (LITE) n = Math.ceil(n * .6);
+      if (ECO) n = Math.ceil(n * .4); else if (LITE) n = Math.ceil(n * .6);
       for (let i = 0; i < n; i++) {
         const a = rand(0, Math.PI * 2), v = rand(speed * .4, speed);
         addParticle({
@@ -1639,6 +1697,7 @@
       if (reduceMotion) return;
       addParticle({ type: 'ring', x, y, r0: 6, r1: 46, life: 0, max: 34 });
       if (!LITE) addParticle({ type: 'ring', x, y, r0: 2, r1: 26, life: 0, max: 24 });
+      if (ECO) { sparkle(x, y, 9, 3.4); return; }
       sparkle(x, y, 9, 3.4);
       const hearts = LITE ? 2 : 4;
       for (let i = 0; i < hearts; i++) {
@@ -1658,7 +1717,7 @@
         if (lx === null) { lx = e.clientX; ly = e.clientY; }
         acc += Math.hypot(e.clientX - lx, e.clientY - ly);
         lx = e.clientX; ly = e.clientY;
-        const gap = LITE ? 26 : 18;           // فاصله‌ی ستاره‌های رد (حالت سبک: کمتر)
+        const gap = ECO ? 44 : LITE ? 26 : 18;           // فاصله‌ی ستاره‌های رد (حالت سبک: کمتر)
         let n = 0;
         while (acc >= gap && n < 2) { trailStar(e.clientX, e.clientY); acc -= gap; n++; }
         if (acc > gap * 4) acc = 0;
@@ -1673,14 +1732,14 @@
       }, { passive: true });
 
       // شروع قلب‌های پس‌زمینه
-      for (let i = 0; i < heartCap() - 2; i++) spawnHeart(true);
+      for (let i = 0; i < Math.max(2, heartCap() - 2); i++) spawnHeart(true);
       setInterval(() => {
         if (!document.hidden && liveHearts < heartCap()) spawnHeart();
       }, 1800);
 
       (function loopLaunch() {
         if (!document.hidden) safe(launchHeart);
-        setTimeout(loopLaunch, LITE ? rand(9000, 14000) : rand(5000, 9000));
+        setTimeout(loopLaunch, ECO ? 30000 : LITE ? rand(9000, 14000) : rand(5000, 9000));
       })();
 
       // اگه همون ثانیه‌های اول فریم‌ریت پایین بود (مثلاً گوشی ضعیف یا حالت صرفه‌جویی باتری)، حالت سبک
@@ -1691,11 +1750,30 @@
           if (prev && t - prev < 250) { n++; sum += t - prev; }
           prev = t;
           if (t - t0 < 3000) requestAnimationFrame(probe);
-          else if (n > 20 && sum / n > 27) goLite();
+          else if (n > 20) { if (sum / n > 45) goEco(); else if (sum / n > 27) goLite(); }
         };
         requestAnimationFrame(probe);
       }, 1200);
     } } catch (err) { if (window.console) console.warn(err); }
+
+    /* =====================================================
+       فونت‌ها از همون ثانیه‌های اول (وقتی مرورگر بیکاره) دانلود می‌شن، نه وقتی صفحه‌ی آخر لازمشون می‌شه
+       ===================================================== */
+    (function warmFonts() {
+      if (!document.fonts || !document.fonts.load) return;
+      let tries = 0;
+      const sample = 'آبپتثجچ اب A1 ۱۲';
+      const go = () => {
+        ['400', '600', '800'].forEach((w) => safe(() => document.fonts.load(w + ' 16px Vazirmatn', sample).catch(() => {})));
+        safe(() => document.fonts.load('400 16px Lalezar', sample).catch(() => {}));
+      };
+      const t = setInterval(() => {
+        if (window.__fcss || ++tries > 40) {                         // استایل فونت بالا اومد (یا بعد از ~۲۰ ثانیه ول می‌کنیم)
+          clearInterval(t);
+          if (window.__fcss) (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 200));
+        }
+      }, 500);
+    })();
 
     /* =====================================================
        رفتن بین صفحه‌ها
@@ -1762,6 +1840,20 @@
     // آدرس Worker رو اینجا بذار، مثلاً: 'https://love-answers.NAME.workers.dev'
     // تا وقتی خالیه، چیزی ارسال نمی‌شه و صفحه عادی کار می‌کنه.
     const SAVE_URL = 'https://love-answers.mohammadmahdishamsi0698.workers.dev';
+    // آدرس‌های جایگزین (اختیاری): همون Worker روی دامنه‌ی خودت یا هر سرویس دیگه‌ای که بدون فیلترشکن باز می‌شه.
+    // اگه آدرس اول جواب نداد (شبکه قطع بود یا فیلتر بود)، صفحه خودکار بعدی رو امتحان می‌کنه و یادش می‌مونه کدوم کار می‌کنه.
+    const SAVE_FALLBACKS = [];
+    const SAVE_ALL = [SAVE_URL].concat(SAVE_FALLBACKS).filter(Boolean);
+    let saveIdx = 0;
+    // fetch با امتحان کردن آدرس‌ها به‌ترتیب؛ فقط وقتی خطای شبکه بود (نه جواب خطای سرور) سراغ آدرس بعدی می‌ره
+    function saveFetch(suffix, opts, tries) {
+      tries = tries || SAVE_ALL.length;
+      const i = saveIdx % SAVE_ALL.length;
+      return fetch(SAVE_ALL[i] + (suffix || ''), opts).catch((err) => {
+        if (tries > 1) { saveIdx = i + 1; return saveFetch(suffix, opts, tries - 1); }
+        throw err;
+      });
+    }
 
     // اسم آدم: اول از روی لینک (?who=sara) پر می‌شه و بعد توی صفحه‌ی اسم هم می‌تونه عوضش کنه
     let LANG = 'fa';
@@ -1778,7 +1870,7 @@
     function saveAnswer(data) {
       if (!SAVE_URL) return;
       safe(() => {
-        fetch(SAVE_URL, {
+        saveFetch('', {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
           body: answerBody(data),
@@ -1793,9 +1885,9 @@
       return new Promise((resolve) => {
         let done = false;
         const finish = (v) => { if (!done) { done = true; resolve(v); } };
-        setTimeout(() => finish(null), 7000);
+        setTimeout(() => finish(null), SAVE_ALL.length > 1 ? 11000 : 7000);
         try {
-          fetch(SAVE_URL, {
+          saveFetch('', {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
             body: answerBody(data),
@@ -1946,9 +2038,10 @@
         place_go: 'ادامه', place_skip: 'بعداً با هم انتخاب می‌کنیم',
         city_tehran: 'تهران', city_isfahan: 'اصفهان', city_shiraz: 'شیراز', city_mashhad: 'مشهد',
         map_btn: '🗺️ از روی نقشه انتخاب کن', map_title: 'انتخاب از روی نقشه', map_close: 'بستن', map_search_ph: 'نام جا یا آدرس رو جست‌وجو کن…',
+        map_tab_osm: '🗺️ نقشه (سنجاق)', map_tab_g: '🌐 گوگل‌مپ', map_ghint: 'اسم جا رو بنویس و 🔍 بزن؛ گوگل خودش پیداش می‌کنه. با تأیید، اسم جا ذخیره می‌شه و لینک گوگل‌مپ براش میاد', map_gok: 'تأیید این جا', map_gempty: 'اول اسم جا رو بنویس',
         map_hint: 'نقشه رو بکش تا سنجاق روی جای قرار بیفته', map_ok: 'تأیید این نقطه', map_searching: 'در حال جست‌وجو…', map_nores: 'چیزی پیدا نشد؛ نقشه رو دستی بکش 🙂',
-        map_pin: 'نقطه‌ی انتخاب‌شده روی نقشه', map_change: 'تغییر', map_gmaps: 'مسیریابی در گوگل‌مپ', map_waze: 'Waze', map_copy: 'کپی مختصات', map_copied: 'کپی شد ✓',
-        map_fail: 'نقشه بارگذاری نشد 😕 می‌تونی لینک لوکیشن (گوگل‌مپ، نشان، بلد…) یا مختصات رو اینجا بچسبونی:', map_link_ph: 'لینک کامل یا مختصات، مثل 35.7,51.4',
+        map_pin: 'نقطه‌ی انتخاب‌شده روی نقشه', map_change: 'تغییر', map_gmaps: 'مسیریابی در گوگل‌مپ', map_waze: 'Waze', map_open: 'باز کردن در مسیریاب گوشی', map_share: 'اشتراک‌گذاری', map_copy: 'کپی مختصات', map_copied: 'کپی شد ✓',
+        map_fail: 'نقشه بارگذاری نشد 😕 می‌تونی از تب «گوگل‌مپ» بالا استفاده کنی، یا لینک لوکیشن (نشان، بلد…) یا مختصات رو اینجا بچسبونی:', map_link_ph: 'لینک کامل یا مختصات، مثل 35.7,51.4',
         map_link_bad: 'مختصاتی پیدا نشد (لینک کوتاه خونده نمی‌شه؛ لینک کامل یا مختصات رو بذار)', map_on_map: 'نقطه‌ی روی نقشه',
         d4_h1: 'یه قرار خاص‌تر؟', o_dinner: 'شام دو نفره', o_nightout: 'شب‌گردی', h_nightout: '(یه جای خوش‌منظره)', o_daytrip: 'سفر یک‌روزه', o_surprise: 'سورپرایز من',
         final_lead: 'پس قرارمون ثابت شد', final_sub: 'خیلی خوشحالم کردی 💖',
@@ -1982,9 +2075,10 @@
         place_go: 'متابعة', place_skip: 'نختار معاً لاحقاً',
         city_tehran: 'طهران', city_isfahan: 'أصفهان', city_shiraz: 'شيراز', city_mashhad: 'مشهد',
         map_btn: '🗺️ اختاري من الخريطة', map_title: 'الاختيار من الخريطة', map_close: 'إغلاق', map_search_ph: 'ابحثي عن اسم المكان أو العنوان…',
+        map_tab_osm: '🗺️ الخريطة (دبوس)', map_tab_g: '🌐 خرائط غوغل', map_ghint: 'اكتبي اسم المكان واضغطي 🔍؛ غوغل يجده بنفسه. عند التأكيد يُحفظ الاسم ويصل رابط خرائط غوغل', map_gok: 'تأكيد هذا المكان', map_gempty: 'اكتبي اسم المكان أولاً',
         map_hint: 'حرّكي الخريطة لتضعي الدبوس على المكان', map_ok: 'تأكيد هذه النقطة', map_searching: 'جارٍ البحث…', map_nores: 'لم يُعثر على شيء؛ حرّكي الخريطة يدوياً 🙂',
-        map_pin: 'النقطة المختارة على الخريطة', map_change: 'تغيير', map_gmaps: 'الاتجاهات في خرائط غوغل', map_waze: 'Waze', map_copy: 'نسخ الإحداثيات', map_copied: 'تم النسخ ✓',
-        map_fail: 'تعذّر تحميل الخريطة 😕 يمكنكِ لصق رابط الموقع (خرائط غوغل…) أو الإحداثيات هنا:', map_link_ph: 'الرابط الكامل أو الإحداثيات، مثل 35.7,51.4',
+        map_pin: 'النقطة المختارة على الخريطة', map_change: 'تغيير', map_gmaps: 'الاتجاهات في خرائط غوغل', map_waze: 'Waze', map_open: 'فتح في تطبيق الملاحة', map_share: 'مشاركة', map_copy: 'نسخ الإحداثيات', map_copied: 'تم النسخ ✓',
+        map_fail: 'تعذّر تحميل الخريطة 😕 يمكنكِ استخدام تبويب «خرائط غوغل» أعلاه، أو لصق رابط الموقع أو الإحداثيات هنا:', map_link_ph: 'الرابط الكامل أو الإحداثيات، مثل 35.7,51.4',
         map_link_bad: 'لم يتم العثور على إحداثيات (الروابط المختصرة لا تُقرأ؛ ضعي الرابط الكامل أو الإحداثيات)', map_on_map: 'نقطة على الخريطة',
         d4_h1: 'موعد أكثر تميّزاً؟', o_dinner: 'عشاء لشخصين', o_nightout: 'جولة ليلية', h_nightout: '(مكان بإطلالة جميلة)', o_daytrip: 'رحلة ليوم واحد', o_surprise: 'مفاجأتي',
         final_lead: 'إذن اتفقنا على موعدنا', final_sub: 'أسعدتِني كثيراً 💖',
@@ -2018,9 +2112,10 @@
         place_go: 'Continue', place_skip: "We'll pick together later",
         city_tehran: 'Tehran', city_isfahan: 'Isfahan', city_shiraz: 'Shiraz', city_mashhad: 'Mashhad',
         map_btn: '🗺️ Pick on the map', map_title: 'Pick on the map', map_close: 'Close', map_search_ph: 'Search a place or address…',
+        map_tab_osm: '🗺️ Map (pin)', map_tab_g: '🌐 Google Maps', map_ghint: 'Type the place name and tap 🔍; Google finds it. On confirm the name is saved and a Google Maps link is sent', map_gok: 'Confirm this place', map_gempty: 'Type the place name first',
         map_hint: 'Drag the map to put the pin on the spot', map_ok: 'Confirm this spot', map_searching: 'Searching…', map_nores: 'Nothing found; drag the map by hand 🙂',
-        map_pin: 'Spot picked on the map', map_change: 'Change', map_gmaps: 'Directions in Google Maps', map_waze: 'Waze', map_copy: 'Copy coordinates', map_copied: 'Copied ✓',
-        map_fail: "The map couldn't load 😕 You can paste a location link (Google Maps…) or coordinates here:", map_link_ph: 'Full link or coordinates, e.g. 35.7,51.4',
+        map_pin: 'Spot picked on the map', map_change: 'Change', map_gmaps: 'Directions in Google Maps', map_waze: 'Waze', map_open: 'Open in a navigation app', map_share: 'Share', map_copy: 'Copy coordinates', map_copied: 'Copied ✓',
+        map_fail: "The map couldn't load 😕 You can use the “Google Maps” tab above, or paste a location link or coordinates here:", map_link_ph: 'Full link or coordinates, e.g. 35.7,51.4',
         map_link_bad: "No coordinates found (short links can't be read; paste the full link or coordinates)", map_on_map: 'Spot on the map',
         d4_h1: 'Something more special?', o_dinner: 'Dinner for two', o_nightout: 'Night out', h_nightout: '(somewhere with a view)', o_daytrip: 'Day trip', o_surprise: 'My surprise',
         final_lead: "So it's a date!", final_sub: 'You made me so happy 💖',
@@ -2210,10 +2305,10 @@
       };
       checkTimer = setTimeout(() => {
         safe(() => {
-          fetch(SAVE_URL + '?check=' + encodeURIComponent(u)).then((r) => r.json()).then(apply).catch(() => apply(null));
+          saveFetch('?check=' + encodeURIComponent(u)).then((r) => r.json()).then(apply).catch(() => apply(null));
         });
       }, 500);
-      setTimeout(() => apply(null), 8000);
+      setTimeout(() => apply(null), SAVE_ALL.length > 1 ? 12000 : 8000);
     }
     senderInput.addEventListener('input', startCheck);
     // آیدی ناقص یا نامعتبر: وقتی از فیلد بیرون رفت، یه راهنمایی کوتاه
@@ -2397,15 +2492,45 @@
        سنجاق وسط نقشه ثابته و نقشه زیرش کشیده می‌شه: روی موبایل ساده‌ترین و دقیق‌ترین راهه.
        مختصاتِ «جای قرار» ذخیره می‌شه، نه مختصات خود بازدیدکننده.
        ===================================================== */
-    const TILE_URL = (z, x, y) => 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
+    // اگه کاشی‌های OSM باز نشدن (مثلاً با فیلترشکن)، همون کاشی از ارائه‌دهنده‌ی بعدی گرفته می‌شه؛ اولین ارائه‌دهنده‌ی سالم یادش می‌مونه
+    const TILE_SRCS = [
+      { u: (z, x, y) => 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png', a: '© OpenStreetMap' },
+      { u: (z, x, y) => 'https://a.basemaps.cartocdn.com/rastertiles/voyager/' + z + '/' + x + '/' + y + '.png', a: '© OpenStreetMap © CARTO' },
+      { u: (z, x, y) => 'https://a.tile.openstreetmap.fr/hot/' + z + '/' + x + '/' + y + '.png', a: '© OpenStreetMap, HOT' },
+      { u: (z, x, y) => 'https://tile.openstreetmap.de/' + z + '/' + x + '/' + y + '.png', a: '© OpenStreetMap' }
+    ];
+    const TILE_URL = (z, x, y, k) => TILE_SRCS[(M.src + (k || 0)) % TILE_SRCS.length].u(z, x, y);
     const mapSheet = document.getElementById('map-sheet'), mapView = document.getElementById('map-view'), mapTilesEl = document.getElementById('map-tiles');
     const mapQ = document.getElementById('map-q'), mapFind = document.getElementById('map-find'), mapResults = document.getElementById('map-results');
     const mapFail = document.getElementById('map-fail'), mapFailT = document.getElementById('map-fail-t'), mapLink = document.getElementById('map-link'), mapLinkMsg = document.getElementById('map-link-msg');
     const mapOk = document.getElementById('map-ok'), mapClose = document.getElementById('map-close'), mapHint = document.getElementById('map-hint');
     const placeMap = document.getElementById('place-map'), placePin = document.getElementById('place-pin'), placePinT = document.getElementById('place-pin-t');
-    const pinG = document.getElementById('pin-g'), pinW = document.getElementById('pin-w'), pinCopy = document.getElementById('pin-copy'), pinChange = document.getElementById('pin-change');
+    const pinOpen = document.getElementById('pin-open'), pinShare = document.getElementById('pin-share'), pinG = document.getElementById('pin-g'), pinW = document.getElementById('pin-w'), pinCopy = document.getElementById('pin-copy'), pinChange = document.getElementById('pin-change');
+    const mapAttr = document.querySelector('.map-attr');
+    const mapGView = document.getElementById('map-gview'), mapGFrame = document.getElementById('map-gframe');
+    const mtOsm = document.getElementById('mt-osm'), mtG = document.getElementById('mt-g');
+    let mapMode = 'osm';
+    // نقشه‌ی گوگل (iframe بدون کلید): فقط برای دیدن و تأیید اسم جاست؛ گوگل خودش جا رو پیدا می‌کنه ولی مختصات بیرون نمیاد،
+    // پس اینجا «اسم جا» ذخیره می‌شه و توی تلگرام لینک جست‌وجوی گوگل‌مپ میره.
+    function gLoad() {
+      const city = CITIES.find((c) => c.k === placeSel.city) || CITIES[0], q = normFa(mapQ.value);
+      const full = (q && q.indexOf(cityName(city.k)) < 0 ? q + ' ' : q ? q : '') + cityName(city.k);
+      mapGFrame.src = 'https://www.google.com/maps?q=' + encodeURIComponent(full) + '&hl=' + (LANG === 'en' ? 'en' : LANG === 'ar' ? 'ar' : 'fa') + '&z=15&output=embed';
+    }
+    function setMapMode(m) {
+      const t = T[LANG]; mapMode = m;
+      mtOsm.classList.toggle('on', m === 'osm'); mtG.classList.toggle('on', m === 'g');
+      mtOsm.setAttribute('aria-selected', m === 'osm' ? 'true' : 'false'); mtG.setAttribute('aria-selected', m === 'g' ? 'true' : 'false');
+      mapView.hidden = m === 'g'; mapGView.hidden = m !== 'g';
+      mapHint.textContent = m === 'g' ? t.map_ghint : t.map_hint;
+      mapOk.textContent = m === 'g' ? t.map_gok : t.map_ok;
+      mapResults.hidden = true;
+      if (m === 'g') { mapFail.hidden = true; gLoad(); } else { mapGFrame.src = 'about:blank'; mapDraw(); checkMapFail(); }
+    }
+    mtOsm.addEventListener('click', () => setMapMode('osm'));
+    mtG.addEventListener('click', () => setMapMode('g'));
     const TS = 256, MIN_Z = 3, MAX_Z = 18;
-    const M = { lat: 35.69, lng: 51.39, z: 12, W: 0, H: 0, tiles: new Map(), loaded: 0, errors: 0, hit: null, failTimer: 0, last: 0 };
+    const M = { lat: 35.69, lng: 51.39, z: 12, W: 0, H: 0, src: 0, tiles: new Map(), loaded: 0, errors: 0, hit: null, failTimer: 0, last: 0 };
     const mProj = (la, ln, z) => { const n = TS * Math.pow(2, z), s = Math.sin(Math.max(-85, Math.min(85, la)) * Math.PI / 180); return { x: (ln + 180) / 360 * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }; };
     const mUnproj = (x, y, z) => { const n = TS * Math.pow(2, z); return { lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, lng: x / n * 360 - 180 }; };
     let mapRaf = 0;
@@ -2421,9 +2546,17 @@
         let img = M.tiles.get(key);
         if (!img) {
           img = new Image(); img.className = 'map-tile'; img.alt = ''; img.draggable = false; img.decoding = 'async';
-          img.onload = () => { M.loaded++; img.classList.add('on'); };
-          img.onerror = () => { M.errors++; };
-          img.src = TILE_URL(M.z, wx, ty);
+          const tz = M.z; let k = 0;
+          img.onload = () => {
+            M.loaded++; img.classList.add('on');
+            const used = (M.src + k) % TILE_SRCS.length;
+            if (used !== M.src) { M.src = used; mapAttr.textContent = TILE_SRCS[used].a; }   // این ارائه‌دهنده کار می‌کنه؛ کاشی‌های بعدی از همین شروع می‌شن
+          };
+          img.onerror = () => {
+            M.errors++;
+            if (++k < TILE_SRCS.length) img.src = TILE_URL(tz, wx, ty, k);   // همون کاشی، از ارائه‌دهنده‌ی بعدی
+          };
+          img.src = TILE_URL(tz, wx, ty, 0);
           mapTilesEl.appendChild(img); M.tiles.set(key, img);
         }
         img.style.transform = 'translate(' + Math.round(tx * TS - x0) + 'px,' + Math.round(ty * TS - y0) + 'px)';
@@ -2488,31 +2621,93 @@
       setPin({ lat: c.lat, lng: c.lng, label: '' }); closeMap(true);
     });
 
-    // جست‌وجوی اسم/آدرس (Nominatim؛ فقط با زدن دکمه یا Enter، حداکثر هر ~۱ ثانیه)
+    // ---- جست‌وجو: چند منبع هم‌زمان (Nominatim + Photon)، متن فارسی نرمال می‌شه («رویا ها» ← «رویاها»)،
+    //      نتایج ادغام می‌شن، اولی خودکار روی نقشه میاد و بقیه توی لیست می‌مونن (مثل گوگل‌مپ)؛ هنگام تایپ هم پیشنهاد میاد ----
+    const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const normFa = (v) => String(v || '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ـ/g, '').replace(/[\u200c\u200e\u200f]/g, ' ').replace(/\s+/g, ' ').trim();
+    const SUFFIX_RE = / (ها|های|هایی|تر|ترین)(?= |$)/g;
+    function qVariants(q, cityFa) {
+      const a = normFa(q), b = a.replace(SUFFIX_RE, '\u200c$1'), c = a.replace(SUFFIX_RE, '$1');
+      const wc = (x) => (x.indexOf(cityFa) >= 0 ? x : x + ' ' + cityFa);
+      const all = [wc(a), wc(b), wc(c), a, b, c];
+      return all.filter((x, i) => x && all.indexOf(x) === i);
+    }
+    const inIran = (la, ln) => isFinite(la) && isFinite(ln) && la > 24 && la < 40 && ln > 43 && ln < 64;
+    function nomRows(q, city) {
+      const box = [city.lng - .6, city.lat + .6, city.lng + .6, city.lat - .6].join(',');
+      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=ir&accept-language=' + LANG + '&viewbox=' + box + '&q=' + encodeURIComponent(q);
+      return withTimeout(fetch(url).then((r) => r.json()), 7000).then((j) => (Array.isArray(j) ? j : [])).catch(() => []);
+    }
+    function photonRows(q, city) {
+      const u = 'https://photon.komoot.io/api/?limit=7&lat=' + city.lat + '&lon=' + city.lng + '&q=' + encodeURIComponent(q);
+      return withTimeout(fetch(u).then((r) => r.json()), 7000).then((j) => (j && Array.isArray(j.features) ? j.features : []).map((f) => {
+        const pr = f.properties || {}, g = (f.geometry && f.geometry.coordinates) || [];
+        return { lat: +g[1], lon: +g[0], display_name: [pr.name, pr.street, pr.district || pr.city].filter(Boolean).join(', ') };
+      }).filter((r) => r.display_name && inIran(r.lat, r.lon))).catch(() => []);
+    }
+    // ادغام: به‌نوبت از هر منبع، بدون تکراری (مختصات نزدیک)، نتایج نزدیک به شهر انتخاب‌شده جلوتر
+    function mergeRows(lists, city) {
+      const out = [], seen = [];
+      for (let i = 0; i < 8; i++) lists.forEach((l) => {
+        const r = l[i]; if (!r) return;
+        const la = +r.lat, ln = +(r.lon != null ? r.lon : r.lng); if (!inIran(la, ln)) return;
+        if (seen.some((p) => Math.abs(p[0] - la) < .0015 && Math.abs(p[1] - ln) < .0015)) return;
+        seen.push([la, ln]); out.push({ la, ln, label: String(r.display_name || '').split(',').slice(0, 3).join('،').trim(), near: Math.abs(la - city.lat) < .7 && Math.abs(ln - city.lng) < .7 });
+      });
+      return out.filter((r) => r.near).concat(out.filter((r) => !r.near)).slice(0, 6);
+    }
+    let searchToken = 0, suggestToken = 0;   // جست‌وجوی کامل و پیشنهاد هنگام تایپ، شمارنده‌ی جدا دارن تا هم‌دیگه رو باطل نکنن
+    async function mapGeocode(q, city, token) {
+      const vs = qVariants(q, cityName(city.k));
+      for (let r = 0; r < Math.min(4, vs.length); r++) {
+        const t0 = Date.now();
+        const rows = mergeRows(await Promise.all([photonRows(vs[r], city), nomRows(vs[r], city)]), city);
+        if (rows.length || token !== searchToken) return rows;
+        if (r < 3 && Date.now() - t0 < 1100) await sleep(1100 - (Date.now() - t0));   // سیاست Nominatim: حداکثر یک درخواست در ثانیه
+      }
+      return [];
+    }
+    function showRows(rows, auto) {
+      const t = T[LANG];
+      mapResults.textContent = ''; mapResults.hidden = false;
+      if (!rows.length) { const li = document.createElement('li'); li.className = 'note'; li.textContent = t.map_nores; mapResults.appendChild(li); return; }
+      const go = (r, hide) => { mapSet(r.la, r.ln, 17); M.hit = { lat: r.la, lng: r.ln, label: r.label.slice(0, 60) }; if (hide) mapResults.hidden = true; };
+      rows.forEach((r, i) => {
+        const li = document.createElement('li'); li.tabIndex = 0; li.textContent = r.label; if (auto && i === 0) li.className = 'first';
+        li.addEventListener('click', () => go(r, true)); li.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(r, true); });
+        mapResults.appendChild(li);
+      });
+      if (auto) go(rows[0], false);   // اولین نتیجه خودکار روی نقشه می‌شینه
+    }
     let lastSearch = 0;
     function mapSearch() {
       const t = T[LANG], q = mapQ.value.trim(); if (!q) return;
-      const now = Date.now(); if (now - lastSearch < 1100) return; lastSearch = now;
+      if (mapMode === 'g') { gLoad(); return; }
+      const now = Date.now(); if (now - lastSearch < 900) return; lastSearch = now;
+      clearTimeout(suggestTimer); suggestToken++;                 // پیشنهادِ در راه، دیگه لازم نیست
+      const token = ++searchToken;
       mapResults.hidden = false; mapResults.textContent = '';
-      const note = (txt) => { const li = document.createElement('li'); li.className = 'note'; li.textContent = txt; mapResults.appendChild(li); };
-      note(t.map_searching);
+      const li = document.createElement('li'); li.className = 'note'; li.textContent = t.map_searching; mapResults.appendChild(li);
       const city = CITIES.find((c) => c.k === placeSel.city) || CITIES[0];
-      const box = [city.lng - .6, city.lat + .6, city.lng + .6, city.lat - .6].join(',');
-      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=ir&accept-language=' + LANG + '&viewbox=' + box + '&q=' + encodeURIComponent(q + ' ' + cityName(city.k));
-      safe(() => fetch(url).then((r) => r.json()).then((rows) => {
-        mapResults.textContent = '';
-        if (!Array.isArray(rows) || !rows.length) { note(t.map_nores); return; }
-        rows.forEach((r) => {
-          const li = document.createElement('li'); li.tabIndex = 0;
-          const label = String(r.display_name || '').split(',').slice(0, 3).join('،').trim();
-          li.textContent = label;
-          const la = +r.lat, ln = +(r.lon != null ? r.lon : r.lng);
-          const go = () => { if (!isFinite(la) || !isFinite(ln)) return; mapSet(la, ln, 17); M.hit = { lat: la, lng: ln, label: label.slice(0, 60) }; mapResults.hidden = true; };
-          li.addEventListener('click', go); li.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-          mapResults.appendChild(li);
-        });
-      }).catch(() => { mapResults.textContent = ''; note(t.map_nores); }));
+      safe(() => mapGeocode(q, city, token).then((rows) => { if (token === searchToken) showRows(rows, true); }).catch(() => { if (token === searchToken) showRows([], false); }));
     }
+    // پیشنهاد هنگام تایپ (فقط Photon؛ سریع و بدون فشار روی Nominatim). خودکار روی نقشه نمی‌ره تا تایپ مزاحم نشه
+    let suggestTimer = 0;
+    function mapSuggest() {
+      clearTimeout(suggestTimer);
+      const q = mapQ.value.trim();
+      if (mapMode !== 'osm' || q.length < 3) { if (q.length < 3) mapResults.hidden = true; return; }
+      suggestTimer = setTimeout(() => {
+        const token = ++suggestToken, city = CITIES.find((c) => c.k === placeSel.city) || CITIES[0], sTok = searchToken;
+        safe(() => photonRows(normFa(q) + ' ' + cityName(city.k), city).then((rows) => {
+          if (token !== suggestToken || sTok !== searchToken || mapSheet.hidden) return;
+          const merged = mergeRows([rows], city);
+          if (merged.length) showRows(merged, false); else mapResults.hidden = true;
+        }));
+      }, 550);
+    }
+    mapQ.addEventListener('input', (e) => { if (!e.isComposing) mapSuggest(); });
     mapFind.addEventListener('click', mapSearch);
     mapQ.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); mapSearch(); } });
 
@@ -2523,6 +2718,8 @@
       mapQ.placeholder = t.map_search_ph; mapLink.placeholder = t.map_link_ph; mapFailT.textContent = t.map_fail;
       mapLink.value = ''; mapLinkMsg.textContent = ''; mapFail.hidden = true; mapResults.hidden = true; M.hit = null; M.loaded = 0; M.errors = 0;
       mapSheet.hidden = false; document.body.style.overflow = 'hidden';
+      mapMode = 'osm'; mtOsm.classList.add('on'); mtG.classList.remove('on'); mapView.hidden = false; mapGView.hidden = true; mapGFrame.src = 'about:blank';
+      mapHint.textContent = t.map_hint; mapOk.textContent = t.map_ok;
       const pin = placeSel.pin;
       M.W = 0; mapTilesEl.textContent = ''; M.tiles.clear();
       mapSet(pin ? pin.lat : city.lat, pin ? pin.lng : city.lng, pin ? 16 : 12);
@@ -2532,6 +2729,7 @@
     function closeMap(keepPin) {
       clearTimeout(M.failTimer);
       mapSheet.hidden = true; document.body.style.overflow = '';
+      mapGFrame.src = 'about:blank'; clearTimeout(suggestTimer);   // iframe رو آزاد کن (رم)
       safe(() => placeMap.focus({ preventScroll: true }));
     }
     function setPin(pin) {
@@ -2540,6 +2738,12 @@
       renderPlace();
     }
     mapOk.addEventListener('click', () => {
+      if (mapMode === 'g') {                                   // حالت گوگل: اسم جا به‌عنوان «جای دیگه» ذخیره می‌شه
+        const name = cleanNote(mapQ.value).slice(0, 60);
+        if (!name) { mapHint.textContent = T[LANG].map_gempty; return; }
+        placeSel.custom = true; placeSel.name = ''; placeSel.pin = null; placeCustom.value = name;
+        closeMap(); renderPlace(); return;
+      }
       let label = '';
       if (M.hit && Math.abs(M.hit.lat - M.lat) < .0008 && Math.abs(M.hit.lng - M.lng) < .0008) label = M.hit.label;   // ~۸۰ متر
       setPin({ lat: M.lat, lng: M.lng, label }); closeMap();
@@ -2559,6 +2763,23 @@
       pinG.textContent = t.map_gmaps; pinG.href = 'https://www.google.com/maps/dir/?api=1&destination=' + ll;
       pinW.textContent = t.map_waze;  pinW.href = 'https://waze.com/ul?ll=' + ll + '&navigate=yes';
       pinCopy.textContent = t.map_copy; pinChange.textContent = t.map_change;
+      // «باز کردن در مسیریاب گوشی»: لینک استاندارد geo: توی اندروید لیست همه‌ی برنامه‌های نقشه‌ی نصب‌شده رو نشون می‌ده
+      // (نشان، بلد، گوگل‌مپ، Waze و...)؛ iOS از geo: پشتیبانی نمی‌کنه، پس اونجا دکمه‌ی اشتراک‌گذاری هست.
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
+      pinOpen.hidden = !isAndroid;
+      if (isAndroid) {
+        pinOpen.textContent = t.map_open;
+        pinOpen.href = 'geo:' + ll + '?q=' + ll + (pin.label ? '(' + encodeURIComponent(pin.label.replace(/[()]/g, ' ')) + ')' : '');
+      }
+      const canShare = typeof navigator.share === 'function';
+      pinShare.hidden = !canShare;
+      if (canShare) {
+        pinShare.textContent = t.map_share;
+        pinShare.onclick = () => safe(() => {
+          const p = navigator.share({ title: pin.label || t.map_pin, text: pin.label || t.map_pin, url: 'https://www.google.com/maps/search/?api=1&query=' + ll });
+          if (p && p.catch) p.catch(() => {});   // بستن پنجره‌ی اشتراک خطا نیست
+        });
+      }
       pinCopy.onclick = () => {
         const done = () => { pinCopy.textContent = t.map_copied; setTimeout(() => { pinCopy.textContent = T[LANG].map_copy; }, 1600); };
         safe(() => { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ll).then(done, done); else done(); });
@@ -2618,7 +2839,7 @@
     const LOCALES = { fa: 'fa-IR-u-ca-persian', ar: 'ar-u-ca-gregory-nu-arab', en: 'en-US' };
     let planBusy = false;
 
-    const cleanNote = (v) => String(v || '').replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const cleanNote = (v) => String(v || '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
     const pad2 = (n) => String(n).padStart(2, '0');
     const isoOf = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
     const dateFromIso = (iso) => { const p = iso.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); };
