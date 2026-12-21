@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffb4d0">
   <!-- امنیت: فقط به منابعی که صفحه لازم داره اجازه می‌ده (فونت گوگل، Worker، نقشه‌ی OSM و جستجوی Nominatim) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.openstreetmap.fr https://*.openstreetmap.de https://*.cartocdn.com; connect-src https:; frame-src https://www.google.com https://maps.google.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.openstreetmap.fr https://*.openstreetmap.de https://*.cartocdn.com; connect-src https:; frame-src https://www.google.com https://maps.google.com; base-uri 'none'; form-action 'none'">
   <title>یه سوال کوچولو 💖</title>
   <meta name="description" content="یه سوال کوچولو دارم… بیا ببین چیه 💌">
 
@@ -27,14 +27,35 @@
   <meta name="twitter:image" content="https://mmahdi0698.github.io/love-page/og.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 29'%3E%3Cpath fill='%23e11d48' d='M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z'/%3E%3C/svg%3E">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- فونت بدون مسدودکردن اولین نمایش: صفحه همون لحظه با فونت سیستم رسم می‌شه و بعد فونت جایگزین می‌شه.
-       Vazirmatn فونت متغیره؛ یه بازه‌ی وزن (400..900) یعنی یه فایل به‌جای سه تا -->
-  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all';window.__fcss=1">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400..900&display=swap" rel="stylesheet"></noscript>
+  <!-- فونت از خود سایت (بدون وابستگی به گوگل): وزیرمتن متغیر، فقط حروف فارسی/عربی/لاتین/اعداد. فایل: fonts/Vazirmatn.woff -->
+  <link rel="preload" href="fonts/Vazirmatn.woff" as="font" type="font/woff" crossorigin>
 
   <style>
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("fonts/Vazirmatn.woff") format("woff");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    /* انگلیسی: Playfair Display ایتالیک برای تیترها و دکمه‌های اصلی (فقط وقتی زبان English باشه دانلود می‌شه؛ ~۴۰ کیلوبایت) */
+    @font-face {
+      font-family: "Playfair";
+      src: url("fonts/PlayfairDisplay-Italic.woff") format("woff");
+      font-weight: 400 900;
+      font-style: italic;
+      font-display: swap;
+    }
+    html[lang="en"] h1, html[lang="en"] .map-title, html[lang="en"] .lead,
+    html[lang="en"] #yes, html[lang="en"] #no, html[lang="en"] .go {
+      font-family: "Playfair", Georgia, "Times New Roman", serif;
+      font-style: italic;
+    }
+    /* ایموجی (استیکر) هیچ‌وقت کج نمی‌شه؛ فقط خود متن ایتالیکه */
+    html[lang="en"] .sticker, html[lang="en"] .emo { font-style: normal; }
+    html[lang="en"] h1 { font-weight: 700; line-height: 1.4; }
+    html[lang="en"] .lead { font-weight: 800; }
+    html[lang="en"] #yes, html[lang="en"] #no, html[lang="en"] .go { font-weight: 700; }
     /* =====================================================
        تم اصلی (همه‌ی صفحه‌ها از همین متغیرها و کلاس‌ها استفاده می‌کنن)
        ===================================================== */
@@ -249,9 +270,9 @@
 
     /* متن صفحه‌ی آخر */
     .lead {
-      font-family: "Lalezar", "Vazirmatn", Tahoma, sans-serif;
-      font-size: clamp(2.3rem, 10vw, 3.7rem);
-      font-weight: 400;
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      font-size: clamp(2.1rem, 9.4vw, 3.4rem);
+      font-weight: 900;
       line-height: 1.5;
       color: #6a1230;
       text-wrap: balance;
@@ -1757,22 +1778,11 @@
     } } catch (err) { if (window.console) console.warn(err); }
 
     /* =====================================================
-       فونت‌ها از همون ثانیه‌های اول (وقتی مرورگر بیکاره) دانلود می‌شن، نه وقتی صفحه‌ی آخر لازمشون می‌شه
+       فونت از همون اول (preload) و بدون گوگل بارگذاری می‌شه؛ این فراخوانی فقط مطمئن می‌شه آماده‌ست
        ===================================================== */
     (function warmFonts() {
       if (!document.fonts || !document.fonts.load) return;
-      let tries = 0;
-      const sample = 'آبپتثجچ اب A1 ۱۲';
-      const go = () => {
-        ['400', '600', '800'].forEach((w) => safe(() => document.fonts.load(w + ' 16px Vazirmatn', sample).catch(() => {})));
-        safe(() => document.fonts.load('400 16px Lalezar', sample).catch(() => {}));
-      };
-      const t = setInterval(() => {
-        if (window.__fcss || ++tries > 40) {                         // استایل فونت بالا اومد (یا بعد از ~۲۰ ثانیه ول می‌کنیم)
-          clearInterval(t);
-          if (window.__fcss) (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 200));
-        }
-      }, 500);
+      safe(() => document.fonts.load('800 16px Vazirmatn', 'آب A1 ۱۲').catch(() => {}));
     })();
 
     /* =====================================================
@@ -2142,6 +2152,7 @@
       const t = T[lang];
       const root = document.documentElement;
       root.lang = lang;
+      if (lang === 'en' && document.fonts && document.fonts.load) safe(() => document.fonts.load('italic 700 20px Playfair', 'Aa').catch(() => {}));
       root.dir = LANG_META[lang].dir;
       document.title = t.title;
 
@@ -2149,6 +2160,12 @@
         const v = t[el.dataset.i18n];
         if (typeof v === 'string') el.textContent = v;
       });
+      if (lang === 'en') safe(() => document.querySelectorAll('.go[data-i18n]').forEach((el) => {
+        const m = /^([\s\S]*?)(\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]+)$/u.exec(el.textContent);
+        if (!m) return;
+        el.textContent = m[1];
+        const sp = document.createElement('span'); sp.className = 'emo'; sp.textContent = m[2]; el.appendChild(sp);
+      }));
       nameInput.placeholder = t.name_ph;
       nameInput.setAttribute('aria-label', t.name_h1);
       senderInput.setAttribute('aria-label', t.sender_h1);
