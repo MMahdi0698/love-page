@@ -463,6 +463,12 @@
       font-size: clamp(1.05rem, 4.2vw, 1.3rem);
       line-height: 1.8;
     }
+    /* پیام سازنده‌ی دعوت، زیر سوال (فقط وقتی لینک دعوت باشه) */
+    .inv-note { max-width: 30ch; margin: 0 auto; font-size: clamp(1rem, 4vw, 1.2rem); line-height: 1.9; }
+    .inv-note[hidden] { display: none; }
+    /* تا اطلاعات دعوت نرسیده، صفحه نامرئیه تا اول «سوال عمومی» و بعد پیام نپره */
+    .stage { transition: opacity .5s ease; }
+    html.inv-wait .stage { opacity: 0; }
     .name-form {
       display: flex;
       flex-direction: column;
@@ -1092,6 +1098,15 @@
 
   <main class="stage">
 
+    <!-- ============ دعوت منقضی یا حذف‌شده (فقط برای لینک‌های ?i=) ============ -->
+    <section class="page" id="page-gone">
+      <div class="card">
+        <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bgg)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
+        <h1><span data-i18n="gone_h1">این دعوت دیگه فعال نیست</span> <span class="sticker" aria-hidden="true">🌷</span></h1>
+        <p class="sub name-sub" data-i18n="gone_sub">لینک منقضی شده یا حذف شده؛ از کسی که فرستاده بخواه یه لینک تازه بسازه 💌</p>
+      </div>
+    </section>
+
     <!-- ============ صفحه‌ی اسم: بعد از «بله» و قبل از «قرار چندمتونه؟» ============ -->
     <section class="page" id="page-name">
       <div class="card">
@@ -1141,6 +1156,7 @@
         <div class="badge" aria-hidden="true"><svg viewBox="0 0 32 29"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d90f3c"/></linearGradient></defs><path fill="url(#bg1)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 19.2 6.5-7.3 16-9.8 16-19.2C32 3.8 28.2 0 23.6 0z"/><ellipse cx="9" cy="7.2" rx="3.2" ry="2" fill="#fff" opacity=".4" transform="rotate(-35 9 7.2)"/></svg></div>
 
         <h1><span data-i18n="ask_h1">قرار بذاریم؟؟؟</span> <span class="sticker" aria-hidden="true">😍</span></h1>
+        <p class="sub inv-note" id="inv-note" dir="auto" hidden></p>
 
         <div class="actions">
           <button id="yes" type="button" data-i18n="yes">بله</button>
@@ -1465,7 +1481,8 @@
     // وقتی وسط کار حالت سبک روشن شد، قلب‌های اضافه رو برمی‌داریم
     function trimHearts() {
       const list = heartsLayer.querySelectorAll('.heart');
-      for (let i = heartCap(); i < list.length; i++) { list[i].remove(); liveHearts--; }
+      // قلب‌های موجود خودشون آروم تموم می‌شن و دیگه ساخته نمی‌شن؛ فقط اگه خیلی بیشتر از سقف بود کم می‌کنیم
+      for (let i = heartCap() + 4; i < list.length; i++) { list[i].remove(); liveHearts--; }
     }
 
     /* =====================================================
@@ -1753,28 +1770,31 @@
       }, { passive: true });
 
       // شروع قلب‌های پس‌زمینه
-      for (let i = 0; i < Math.max(2, heartCap() - 2); i++) spawnHeart(true);
+      // کم شروع می‌شن و آروم تا سقفِ دستگاه زیاد می‌شن (هر ~۱.۸ ثانیه یکی)؛ پس هیچ‌وقت یهو زیاد و بعد یهو کم نمی‌شن
+      const startHearts = ECO ? 2 : LITE ? 3 : (innerWidth < 600 ? 4 : 6);
+      for (let i = 0; i < Math.min(startHearts, heartCap()); i++) spawnHeart(true);
       setInterval(() => {
         if (!document.hidden && liveHearts < heartCap()) spawnHeart();
       }, 1800);
 
-      (function loopLaunch() {
-        if (!document.hidden) safe(launchHeart);
-        setTimeout(loopLaunch, ECO ? 30000 : LITE ? rand(9000, 14000) : rand(5000, 9000));
-      })();
+      (function loopLaunch(first) {
+        if (!first && !document.hidden) safe(launchHeart);   // اولین قلب پرتابی چند ثانیه بعد از ورود میاد، نه همون لحظه‌ی بارگذاری
+        setTimeout(loopLaunch, first ? 4000 : ECO ? 30000 : LITE ? rand(9000, 14000) : rand(5000, 9000));
+      })(true);
 
-      // اگه همون ثانیه‌های اول فریم‌ریت پایین بود (مثلاً گوشی ضعیف یا حالت صرفه‌جویی باتری)، حالت سبک
+      // اگه همون ثانیه‌های اول فریم‌ریت پایین بود (مثلاً گوشی ضعیف یا حالت صرفه‌جویی باتری)، حالت سبک.
+      // سریع‌تر از قبل تصمیم می‌گیره (~۲.۵ ثانیه): ۰.۷ ثانیه صبر، ۰.۴ ثانیه گرم‌کردن (که کندیِ بارگذاری حساب نشه)، بعد ۱.۴ ثانیه اندازه‌گیری
       if (!LITE) setTimeout(() => {
         let n = 0, sum = 0, prev = 0, t0 = 0;
         const probe = (t) => {
           if (!t0) t0 = t;
-          if (prev && t - prev < 250) { n++; sum += t - prev; }
+          if (prev && t - prev < 250 && t - t0 > 400) { n++; sum += t - prev; }
           prev = t;
-          if (t - t0 < 3000) requestAnimationFrame(probe);
-          else if (n > 20) { if (sum / n > 45) goEco(); else if (sum / n > 27) goLite(); }
+          if (t - t0 < 1800) requestAnimationFrame(probe);
+          else if (n > 10) { if (sum / n > 45) goEco(); else if (sum / n > 27) goLite(); }
         };
         requestAnimationFrame(probe);
-      }, 1200);
+      }, 700);
     } } catch (err) { if (window.console) console.warn(err); }
 
     /* =====================================================
@@ -1874,7 +1894,15 @@
       catch (err) { return ''; }
     })();
 
-    const answerBody = (data) => JSON.stringify(Object.assign({ who: WHO, noClicks: noCount, lang: LANG, sid: SID }, data));
+    // حالت دعوت: لینک شخصی‌ای که با ربات ساخته شده (?i=...). اسم و پیام و زبان از ورکر گرفته می‌شن
+    // و جواب‌ها فقط به تلگرامِ سازنده‌ی همون دعوت می‌رسن. لینک خراب‌شده (ناقص) هم «دعوت فعال نیست» نشون می‌ده، نه حالت عمومی.
+    let INV_PARAM = false, INV_ID = '';
+    try {
+      const iv = new URLSearchParams(location.search).get('i');
+      if (iv !== null) { INV_PARAM = true; if (/^[a-hj-km-np-z2-9]{10}$/.test(iv)) INV_ID = iv; }
+    } catch (err) { /* مرورگر خیلی قدیمی؛ حالت عمومی */ }
+
+    const answerBody = (data) => JSON.stringify(Object.assign({ who: WHO, noClicks: noCount, lang: LANG, sid: SID }, INV_ID ? { inv: INV_ID } : {}, data));
 
     // ارسال بی‌صدا: اگه اینترنت یا Worker مشکل داشته باشه، صفحه هیچ‌چیزی نشون نمی‌ده و ادامه می‌ده
     function saveAnswer(data) {
@@ -2027,6 +2055,7 @@
     const T = {
       fa: {
         title: 'یه سوال کوچولو 💖', lang_aria: 'زبان', back: 'بازگشت',
+        gone_h1: 'این دعوت دیگه فعال نیست', gone_sub: 'لینک منقضی شده یا حذف شده؛ از کسی که فرستاده بخواه یه لینک تازه بسازه 💌',
         name_h1: 'فرشته خانم کیه؟', name_sub: 'خیلی خوشحال شدم! اسمتون رو بفرمایید 💌', name_ph: 'اسمتون...', name_go: 'ادامه',
         sender_h1: 'یه خواهش کوچولو', sender_sub: 'اگه اجازه بدید، آیدی تلگرام کسی که این لینک رو براتون فرستاده رو بنویسید تا خبر خوشِ جوابتون رو خودش بشنوه 💌',
         sender_skip: 'ترجیح می‌دم ننویسم', sender_bad: 'به نظر آیدی درست نیست 🥺 آیدی تلگرام حداقل ۵ حرف انگلیسی، عدد یا _ داره؛ مثلاً \u200e@example\u200e',
@@ -2064,6 +2093,7 @@
       },
       ar: {
         title: 'سؤال صغير 💖', lang_aria: 'اللغة', back: 'رجوع',
+        gone_h1: 'هذه الدعوة لم تعد متاحة', gone_sub: 'انتهت صلاحية الرابط أو تم حذفه؛ اطلب من المرسِل رابطًا جديدًا 💌',
         name_h1: 'من هي ملاكي؟', name_sub: 'سعدتُ كثيراً! تفضّلي بإخباري باسمك الكريم 💌', name_ph: 'اسمك الكريم...', name_go: 'متابعة',
         sender_h1: 'رجاءٌ صغير', sender_sub: 'إن سمحتِ، اكتبي معرّف تيليجرام للشخص الذي أرسل لكِ هذا الرابط، ليسمع بنفسه خبر إجابتكِ السعيد 💌',
         sender_skip: 'أفضّل ألّا أكتب', sender_bad: 'يبدو أن المعرّف غير صحيح 🥺 معرّف تيليجرام من ٥ أحرف إنجليزية أو أرقام أو _ على الأقل، مثل \u200e@example\u200e',
@@ -2101,6 +2131,7 @@
       },
       en: {
         title: 'A little question 💖', lang_aria: 'Language', back: 'Back',
+        gone_h1: 'This invitation is no longer available', gone_sub: 'The link has expired or was deleted. Ask the sender for a new one 💌',
         name_h1: "Who's my angel?", name_sub: "I'm so happy! May I know your name? 💌", name_ph: 'Your name, please...', name_go: 'Continue',
         sender_h1: 'A small favor, please', sender_sub: 'If you don\'t mind, please write the Telegram ID of the person who sent you this link, so they can hear your happy news from you 💌',
         sender_skip: "I'd rather not", sender_bad: "That ID doesn't look right 🥺 Telegram IDs have at least 5 letters, digits or _ , e.g. @example",
@@ -2223,7 +2254,7 @@
       nameGo.disabled = true;
       const r = nameGo.getBoundingClientRect();
       safe(() => burst(r.left + r.width / 2, r.top + r.height / 2, 14, Math.min(200, innerWidth * .45)));
-      setTimeout(() => goTo('page-sender'), reduceMotion ? 0 : 800);
+      setTimeout(() => goTo(INV_ID ? 'page-which' : 'page-sender'), reduceMotion ? 0 : 800);   // توی دعوت، فرستنده از قبل مشخصه
     }
     nameGo.addEventListener('click', submitName);
     nameInput.addEventListener('keydown', (e) => {
@@ -3176,6 +3207,41 @@
         else if (saved && T[saved]) initial = saved;
       } catch (err) { /* مشکلی نیست؛ فارسی */ }
       applyLang(initial);
+    })();
+
+    // حالت دعوت: اسم، پیام و زبان رو از ورکر می‌گیره (چیزی از بازدیدکننده فرستاده نمی‌شه)
+    (() => {
+      if (!INV_PARAM) return;
+      root.classList.add('inv-wait');
+      const reveal = () => root.classList.remove('inv-wait');
+      const showGone = () => {
+        const cur = document.querySelector('.page.active');
+        if (cur) cur.classList.remove('active');
+        document.getElementById('page-gone').classList.add('active');
+        reveal();
+      };
+      // لینک شخصی نباید توی نتایج گوگل بیاد
+      safe(() => { const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow'; document.head.appendChild(m); });
+      const back = document.querySelector('#page-which .back');
+      if (back) back.dataset.back = 'page-name';
+      if (!INV_ID) { showGone(); return; }
+      setTimeout(reveal, 2500);                   // ورکر دیر جواب بده هم صفحه نشون داده می‌شه
+      if (!SAVE_URL) { reveal(); return; }
+      let langForced = false;
+      try { langForced = !!new URLSearchParams(location.search).get('lang'); } catch (err) { /* مهم نیست */ }
+      safe(() => {
+        saveFetch('?inv=' + INV_ID).then((r) => r.json()).then((res) => {
+          if (res && res.ok && res.found === false) { showGone(); return; }
+          if (res && res.ok && res.found) {
+            if (!langForced && T[res.lang]) applyLang(res.lang);
+            const nm = cleanName(res.name);
+            if (nm) { WHO = nm; nameInput.value = nm; syncNameBtn(); }
+            const note = document.getElementById('inv-note');
+            if (res.msg && note) { note.textContent = String(res.msg).slice(0, 200); note.hidden = false; }
+          }
+          reveal();
+        }).catch(reveal);
+      });
     })();
   </script>
 </body>
